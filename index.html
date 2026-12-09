@@ -1,0 +1,2879 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>E-Katalog Digital — Museum Brawijaya Malang</title>
+  <style>
+    :root {
+      --bg-ivory: #F7F4EB;
+      --bg-sand: #EDE6D6;
+      --bg-card: #FFFDF9;
+      --border-soft: #DCD3C0;
+      --olive: #2E3B2B;
+      --olive-dark: #1E281C;
+      --olive-light: #43553F;
+      --brass: #B58938;
+      --brass-light: #D6AE60;
+      --terracotta: #A64B2A;
+      --terracotta-dark: #85381C;
+      --ink: #1F241D;
+      --muted: #5C6358;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow-card: 0 8px 24px rgba(31, 36, 29, 0.07);
+      --shadow-lg: 0 20px 48px rgba(31, 36, 29, 0.16);
+      --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-ivory);
+      background-image: radial-gradient(rgba(46, 59, 43, 0.05) 1px, transparent 0);
+      background-size: 22px 22px;
+      color: var(--ink);
+      line-height: 1.6;
+      overflow-x: hidden;
+      padding-bottom: 84px;
+    }
+
+    h1, h2, h3, h4, .font-serif {
+      font-family: Georgia, "Times New Roman", serif;
+      letter-spacing: -0.015em;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input, select { font-family: inherit; }
+    button { cursor: pointer; border: none; background: none; }
+    img { max-width: 100%; display: block; }
+
+    .container {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 18px;
+    }
+
+    .icon {
+      width: 18px;
+      height: 18px;
+      display: inline-block;
+      vertical-align: middle;
+      flex-shrink: 0;
+    }
+    .icon-sm { width: 15px; height: 15px; }
+    .icon-lg { width: 22px; height: 22px; }
+
+    /* ==================== BLUR-IN & BLUR-OUT TRANSITIONS (SAFE DEFAULT VISIBLE) ==================== */
+    #appMain {
+      opacity: 1;
+      filter: none;
+      transition: filter 0.28s var(--ease-smooth), opacity 0.28s var(--ease-smooth), transform 0.28s var(--ease-smooth);
+    }
+    #appMain.is-blur-out {
+      filter: blur(7px);
+      opacity: 0.65;
+      transform: scale(0.995);
+    }
+
+    .blur-swap {
+      opacity: 1;
+      filter: none;
+      transition: filter 0.22s var(--ease-smooth), opacity 0.22s var(--ease-smooth), transform 0.22s var(--ease-smooth);
+    }
+    .blur-swap.swapping {
+      filter: blur(6px);
+      opacity: 0.35;
+      transform: translateY(4px);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(25, 30, 23, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      opacity: 0;
+      backdrop-filter: blur(0px);
+      -webkit-backdrop-filter: blur(0px);
+      transition: opacity 0.28s var(--ease-smooth), backdrop-filter 0.28s var(--ease-smooth);
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal-backdrop.visible {
+      opacity: 1;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    .modal-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 24px;
+      width: 100%;
+      max-width: 780px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      filter: blur(10px);
+      transform: translateY(14px) scale(0.97);
+      transition: opacity 0.3s var(--ease-smooth), filter 0.3s var(--ease-smooth), transform 0.3s var(--ease-smooth);
+    }
+    .modal-backdrop.visible .modal-box {
+      opacity: 1;
+      filter: blur(0px);
+      transform: translateY(0) scale(1);
+    }
+
+    /* ==================== NAVBAR ==================== */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: rgba(247, 244, 235, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-soft);
+    }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 74px;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+    .brand-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      background: var(--olive);
+      color: var(--brass-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(46, 59, 43, 0.2);
+    }
+    .brand-title {
+      font-family: Georgia, serif;
+      font-weight: 700;
+      font-size: 1.08rem;
+      color: var(--olive);
+      line-height: 1.15;
+    }
+    .brand-sub {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--brass);
+    }
+
+    .nav-links {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg-sand);
+      padding: 5px;
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+    }
+    @media (min-width: 960px) {
+      .nav-links { display: flex; }
+      .mobile-toggle { display: none !important; }
+    }
+    .nav-link {
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink);
+      transition: all 0.22s ease;
+    }
+    .nav-link:hover { color: var(--terracotta); }
+    .nav-link.active {
+      background: var(--olive);
+      color: var(--bg-ivory);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      transition: all 0.22s ease;
+    }
+    .pill-passport {
+      background: rgba(166, 75, 42, 0.12);
+      color: var(--terracotta);
+      border: 1px solid rgba(166, 75, 42, 0.25);
+    }
+    .pill-passport:hover { background: var(--terracotta); color: #fff; }
+    .badge-count {
+      background: var(--terracotta);
+      color: #fff;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+    }
+    .pill-curator {
+      background: var(--olive);
+      color: var(--brass-light);
+      border: 1px solid var(--olive);
+    }
+    .pill-curator.active {
+      background: var(--brass);
+      color: var(--olive-dark);
+      border-color: var(--brass);
+    }
+    .mobile-toggle {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--bg-sand);
+      color: var(--olive);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border-soft);
+    }
+
+    .mobile-drawer {
+      display: none;
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border-soft);
+      padding: 14px 18px 20px;
+      flex-direction: column;
+      gap: 8px;
+      opacity: 0;
+      filter: blur(8px);
+      transition: opacity 0.25s ease, filter 0.25s ease;
+    }
+    .mobile-drawer.open { display: flex; }
+    .mobile-drawer.visible { opacity: 1; filter: blur(0px); }
+    .mobile-drawer a, .mobile-drawer button.drawer-item {
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      text-align: left;
+      background: var(--bg-ivory);
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* ==================== HERO SECTION ==================== */
+    .hero {
+      padding: 42px 0 56px;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 32px;
+      align-items: center;
+    }
+    @media (min-width: 920px) {
+      .hero-grid { grid-template-columns: 1.08fr 0.92fr; gap: 44px; }
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--bg-sand);
+      border: 1px solid rgba(181, 137, 56, 0.35);
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--olive);
+      margin-bottom: 16px;
+    }
+    .dot-pulse {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--terracotta);
+    }
+    .hero h1 {
+      font-size: clamp(2.05rem, 4.5vw, 3.25rem);
+      line-height: 1.13;
+      color: var(--olive);
+      margin-bottom: 16px;
+    }
+    .hero h1 span {
+      color: var(--terracotta);
+      font-style: italic;
+      font-weight: 400;
+    }
+    .hero-desc {
+      font-size: 1rem;
+      color: var(--muted);
+      margin-bottom: 24px;
+      max-width: 560px;
+    }
+    .hero-cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 24px;
+      border-radius: 999px;
+      background: var(--olive);
+      color: var(--bg-ivory);
+      font-weight: 700;
+      font-size: 0.88rem;
+      box-shadow: 0 10px 24px rgba(46, 59, 43, 0.22);
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+    .btn-primary:hover { background: var(--olive-dark); transform: translateY(-1px); }
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 22px;
+      border-radius: 999px;
+      background: var(--bg-sand);
+      color: var(--olive);
+      border: 1px solid rgba(46, 59, 43, 0.2);
+      font-weight: 700;
+      font-size: 0.88rem;
+      transition: all 0.2s ease;
+    }
+    .btn-secondary:hover { border-color: var(--terracotta); color: var(--terracotta); }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border-soft);
+    }
+    .stat-num {
+      font-family: Georgia, serif;
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--olive);
+    }
+    .stat-label { font-size: 0.75rem; color: var(--muted); }
+
+    .hero-showcase {
+      background: var(--olive);
+      color: var(--bg-ivory);
+      border-radius: 26px;
+      padding: 18px;
+      border: 1px solid rgba(214, 174, 96, 0.4);
+      box-shadow: var(--shadow-lg);
+    }
+    .showcase-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid rgba(247, 244, 235, 0.14);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--brass-light);
+      font-weight: 700;
+    }
+    .showcase-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 540px) {
+      .showcase-grid { grid-template-columns: 1.45fr 1fr; }
+    }
+    .photo-frame {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      background: var(--olive-dark);
+      border: 1px solid rgba(247, 244, 235, 0.16);
+      aspect-ratio: 4 / 3;
+      cursor: pointer;
+    }
+    .photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.5s var(--ease-smooth);
+    }
+    .photo-frame:hover img { transform: scale(1.04); }
+    .photo-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(20, 24, 18, 0.86), rgba(20, 24, 18, 0.1) 55%, transparent);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 12px;
+    }
+    .photo-tag {
+      display: inline-block;
+      align-self: flex-start;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--terracotta);
+      color: #fff;
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 4px;
+    }
+    .photo-caption {
+      font-family: Georgia, serif;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #fff;
+    }
+    .motto-card {
+      margin-top: 12px;
+      padding: 14px;
+      border-radius: 16px;
+      background: rgba(247, 244, 235, 0.07);
+      border: 1px solid rgba(214, 174, 96, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    /* ==================== SECTION HEADERS ==================== */
+    .section {
+      padding: 56px 0;
+    }
+    .section-alt {
+      background: rgba(237, 230, 214, 0.55);
+      border-top: 1px solid var(--border-soft);
+      border-bottom: 1px solid var(--border-soft);
+    }
+    .section-head {
+      margin-bottom: 28px;
+      max-width: 680px;
+    }
+    .section-kicker {
+      display: block;
+      font-size: 0.73rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: var(--terracotta);
+      margin-bottom: 6px;
+    }
+    .section-title {
+      font-size: clamp(1.65rem, 3.2vw, 2.35rem);
+      color: var(--olive);
+      margin-bottom: 8px;
+    }
+    .section-sub {
+      font-size: 0.94rem;
+      color: var(--muted);
+    }
+
+    /* ==================== CURATOR PANEL (PERMANENT SAVE + GITHUB SYNC) ==================== */
+    .curator-panel {
+      display: none;
+      background: var(--olive);
+      color: var(--bg-ivory);
+      border: 2px solid var(--brass);
+      border-radius: 22px;
+      padding: 20px;
+      margin-bottom: 26px;
+      box-shadow: var(--shadow-lg);
+    }
+    .curator-panel.open { display: block; }
+    .curator-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid rgba(247, 244, 235, 0.16);
+    }
+    .curator-btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .btn-brass {
+      background: var(--brass);
+      color: var(--olive-dark);
+      padding: 9px 15px;
+      border-radius: 12px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-brass:hover { background: var(--bg-ivory); }
+    .btn-ghost-light {
+      background: rgba(247, 244, 235, 0.12);
+      color: var(--bg-ivory);
+      border: 1px solid rgba(247, 244, 235, 0.24);
+      padding: 9px 14px;
+      border-radius: 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-ghost-light:hover { background: var(--bg-ivory); color: var(--olive); }
+
+    .github-box {
+      margin-top: 16px;
+      background: var(--olive-dark);
+      border: 1px solid rgba(214, 174, 96, 0.35);
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .github-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    @media (min-width: 780px) {
+      .github-grid { grid-template-columns: 1.3fr 1fr 1.3fr 1.1fr; align-items: end; }
+    }
+    .gh-label {
+      display: block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: rgba(247, 244, 235, 0.75);
+      margin-bottom: 4px;
+    }
+    .gh-input {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(247, 244, 235, 0.22);
+      background: rgba(247, 244, 235, 0.1);
+      color: #fff;
+      font-size: 0.8rem;
+    }
+    .gh-input::placeholder { color: rgba(247, 244, 235, 0.45); }
+    .btn-terracotta {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--terracotta);
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-terracotta:hover { background: var(--brass); color: var(--olive-dark); }
+
+    /* ==================== CATALOG CONTROLS & GRID ==================== */
+    .catalog-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    @media (min-width: 820px) {
+      .catalog-controls { flex-direction: row; align-items: center; justify-content: space-between; }
+    }
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .filter-pill {
+      padding: 8px 15px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: var(--bg-card);
+      color: var(--ink);
+      border: 1px solid var(--border-soft);
+      transition: all 0.2s ease;
+    }
+    .filter-pill.active {
+      background: var(--olive);
+      color: var(--bg-ivory);
+      border-color: var(--olive);
+    }
+    .search-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 310px;
+    }
+    .search-wrap svg {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+    }
+    .search-input {
+      width: 100%;
+      padding: 10px 14px 10px 38px;
+      border-radius: 14px;
+      border: 1px solid var(--border-soft);
+      background: var(--bg-card);
+      font-size: 0.86rem;
+      color: var(--ink);
+    }
+    .search-input:focus { outline: 2px solid rgba(181, 137, 56, 0.35); border-color: var(--brass); }
+
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 22px;
+    }
+    @media (min-width: 640px) {
+      .catalog-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (min-width: 1024px) {
+      .catalog-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .artifact-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.25s var(--ease-smooth), box-shadow 0.25s var(--ease-smooth);
+    }
+    .artifact-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-lg);
+    }
+    .artifact-card.visited {
+      border-color: var(--brass);
+      box-shadow: 0 0 0 2px rgba(181, 137, 56, 0.25), var(--shadow-card);
+    }
+    .card-media {
+      position: relative;
+      aspect-ratio: 16 / 10;
+      background: var(--olive-dark);
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .card-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.5s var(--ease-smooth);
+    }
+    .artifact-card:hover .card-media img { transform: scale(1.05); }
+    .card-badges {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .badge-code {
+      background: rgba(30, 40, 28, 0.9);
+      color: var(--brass-light);
+      border: 1px solid rgba(214, 174, 96, 0.45);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 800;
+    }
+    .badge-zone {
+      background: var(--terracotta);
+      color: #fff;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 700;
+    }
+    .fav-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(25, 30, 23, 0.6);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+    }
+    .fav-btn.active { background: var(--terracotta); color: #fff; }
+    .card-media-bottom {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .visited-stamp {
+      position: absolute;
+      top: 46px;
+      right: 10px;
+      background: rgba(46, 59, 43, 0.95);
+      color: var(--brass-light);
+      border: 1px solid var(--brass);
+      padding: 3px 9px;
+      border-radius: 8px;
+      font-size: 0.66rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+    }
+    .card-body {
+      padding: 18px 18px 10px;
+    }
+    .card-title {
+      font-size: 1.15rem;
+      color: var(--olive);
+      margin-bottom: 6px;
+      cursor: pointer;
+    }
+    .card-title:hover { color: var(--terracotta); }
+    .card-desc {
+      font-size: 0.85rem;
+      color: var(--muted);
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .card-footer {
+      padding: 12px 18px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .btn-card-audio {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 13px;
+      background: var(--bg-sand);
+      color: var(--olive);
+      font-weight: 700;
+      font-size: 0.78rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: all 0.2s ease;
+    }
+    .btn-card-audio:hover { background: var(--olive); color: var(--bg-ivory); }
+    .btn-card-stamp {
+      width: 100%;
+      padding: 9px 14px;
+      border-radius: 13px;
+      background: var(--bg-card);
+      color: var(--muted);
+      border: 1px solid var(--border-soft);
+      font-weight: 700;
+      font-size: 0.76rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+    .btn-card-stamp.visited {
+      background: var(--olive);
+      color: var(--brass-light);
+      border-color: var(--olive);
+    }
+
+    /* ==================== ZONE MAP ==================== */
+    .zone-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 22px;
+    }
+    @media (min-width: 860px) {
+      .zone-layout { grid-template-columns: 0.9fr 1.1fr; }
+    }
+    .zone-list { display: flex; flex-direction: column; gap: 10px; }
+    .zone-btn {
+      width: 100%;
+      text-align: left;
+      padding: 15px 16px;
+      border-radius: 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: all 0.2s ease;
+    }
+    .zone-btn.active {
+      background: var(--olive);
+      color: var(--bg-ivory);
+      border-color: var(--olive);
+      box-shadow: var(--shadow-card);
+    }
+    .zone-num {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--bg-sand);
+      color: var(--olive);
+      font-family: Georgia, serif;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .zone-btn.active .zone-num { background: var(--brass); color: var(--olive-dark); }
+    .zone-detail {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 22px;
+      padding: 24px;
+      box-shadow: var(--shadow-card);
+    }
+    .highlight-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin: 16px 0;
+    }
+    @media (min-width: 540px) {
+      .highlight-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    .highlight-chip {
+      padding: 11px;
+      border-radius: 12px;
+      background: var(--bg-sand);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--olive);
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+    }
+
+    /* ==================== GALLERY & VISIT INFO ==================== */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+    @media (min-width: 600px) { .gallery-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 960px) { .gallery-grid { grid-template-columns: repeat(4, 1fr); } }
+
+    .gallery-card {
+      position: relative;
+      border-radius: 20px;
+      overflow: hidden;
+      aspect-ratio: 4 / 5;
+      background: var(--olive-dark);
+      cursor: pointer;
+      box-shadow: var(--shadow-card);
+    }
+    .gallery-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.5s ease;
+    }
+    .gallery-card:hover img { transform: scale(1.05); }
+
+    .visit-section {
+      background: var(--olive);
+      color: var(--bg-ivory);
+      padding: 58px 0;
+    }
+    .visit-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 28px;
+    }
+    @media (min-width: 880px) {
+      .visit-grid { grid-template-columns: 0.9fr 1.1fr; }
+    }
+    .info-item {
+      display: flex;
+      gap: 14px;
+      padding: 15px;
+      border-radius: 16px;
+      background: rgba(247, 244, 235, 0.06);
+      border: 1px solid rgba(247, 244, 235, 0.12);
+      margin-bottom: 12px;
+    }
+    .cash-card {
+      background: var(--bg-ivory);
+      color: var(--ink);
+      border-radius: 24px;
+      padding: 24px;
+      border: 2px solid var(--brass);
+      box-shadow: var(--shadow-lg);
+    }
+    .cash-banner {
+      background: var(--terracotta);
+      color: #fff;
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .tariff-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin: 14px 0 18px;
+    }
+    @media (min-width: 560px) {
+      .tariff-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    .tariff-box {
+      background: var(--bg-sand);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    /* ==================== AUDIO PLAYER INSIDE MODAL ==================== */
+    .audio-box {
+      background: var(--bg-sand);
+      border: 1px solid rgba(181, 137, 56, 0.45);
+      border-radius: 18px;
+      padding: 16px;
+      margin: 18px 0;
+    }
+    .audio-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .play-circle {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--terracotta);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 16px rgba(166, 75, 42, 0.3);
+    }
+    .play-circle:hover { background: var(--olive); }
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--bg-ivory);
+      overflow: hidden;
+      margin: 12px 0 6px;
+      cursor: pointer;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--olive);
+      transition: width 0.15s linear;
+    }
+
+    /* ==================== FLOATING PILL & TOAST ==================== */
+    .floating-pill {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      z-index: 50;
+      background: rgba(46, 59, 43, 0.96);
+      color: var(--bg-ivory);
+      border: 1px solid var(--brass);
+      border-radius: 999px;
+      padding: 8px 12px 8px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: var(--shadow-lg);
+    }
+    .toast {
+      position: fixed;
+      bottom: 78px;
+      right: 16px;
+      z-index: 120;
+      background: var(--olive-dark);
+      color: var(--bg-ivory);
+      border: 1px solid var(--brass);
+      border-radius: 14px;
+      padding: 11px 16px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      box-shadow: var(--shadow-lg);
+    }
+    .toast.open { display: flex; }
+
+    /* PASSPORT STAMPS GRID */
+    .stamps-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 600px) {
+      .stamps-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .stamp-card {
+      padding: 14px;
+      border-radius: 16px;
+      border: 2px dashed var(--border-soft);
+      background: var(--bg-ivory);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .stamp-card.stamped {
+      background: var(--olive);
+      color: var(--bg-ivory);
+      border: 2px solid var(--brass);
+    }
+    .story-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 22px;
+    }
+    @media (min-width: 720px) {
+      .story-grid { grid-template-columns: 1fr 1fr; align-items: start; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Data Media Kurator Tertanam (Otomatis terisi saat Unduh index.html atau Push ke GitHub) -->
+  <script id="curator-embedded-data" type="application/json">{"photos":{},"audios":{}}</script>
+
+  <!-- ==================== STICKY NAVBAR ==================== -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#beranda" class="brand" onclick="navigateSection('beranda', event)">
+        <div class="brand-badge" aria-hidden="true">
+          <svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="9"></circle>
+            <polygon points="12,4 14.3,9.4 20,10 15.6,13.8 17,19.5 12,16.4 7,19.5 8.4,13.8 4,10 9.7,9.4" fill="currentColor" fill-opacity="0.25"></polygon>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">Museum Brawijaya</div>
+          <div class="brand-sub">Citra Uthapana Cakra • Malang</div>
+        </div>
+      </a>
+
+      <nav class="nav-links" aria-label="Menu Utama">
+        <a href="#beranda" class="nav-link active" data-target="beranda" onclick="navigateSection('beranda', event)">Beranda</a>
+        <a href="#katalog" class="nav-link" data-target="katalog" onclick="navigateSection('katalog', event)">Katalog Koleksi</a>
+        <a href="#zona" class="nav-link" data-target="zona" onclick="navigateSection('zona', event)">Peta Zona</a>
+        <a href="#galeri" class="nav-link" data-target="galeri" onclick="navigateSection('galeri', event)">Galeri</a>
+        <a href="#kunjungan" class="nav-link" data-target="kunjungan" onclick="navigateSection('kunjungan', event)">Info Kunjungan</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" class="pill-btn pill-passport" onclick="openPassport('paspor')">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M5 22h14"></path><path d="M5 18h14v4H5z"></path><path d="M9 18v-4a3 3 0 0 1 6 0v4"></path><circle cx="12" cy="7" r="4"></circle>
+          </svg>
+          <span>Jejak</span>
+          <span id="navProgress" class="badge-count">0/8</span>
+        </button>
+
+        <button type="button" id="curatorToggleBtn" class="pill-btn pill-curator" onclick="toggleCurator()">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+            <circle cx="12" cy="13" r="4"></circle>
+          </svg>
+          <span id="curatorToggleText">Mode Kurator</span>
+        </button>
+
+        <button type="button" class="mobile-toggle" aria-label="Menu" onclick="toggleDrawer()">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Drawer -->
+    <div id="mobileDrawer" class="mobile-drawer">
+      <a href="#beranda" onclick="navigateSection('beranda', event)">Beranda & Filosofi</a>
+      <a href="#katalog" onclick="navigateSection('katalog', event)">Katalog 8 Koleksi Ikonik</a>
+      <a href="#zona" onclick="navigateSection('zona', event)">Peta 5 Zona Ruang</a>
+      <a href="#galeri" onclick="navigateSection('galeri', event)">Galeri Suasana</a>
+      <a href="#kunjungan" onclick="navigateSection('kunjungan', event)">Info Kunjungan (Cash Only)</a>
+      <button type="button" class="drawer-item" onclick="toggleDrawer(false); openPassport('paspor');">
+        <span>Paspor Jejak Kunjungan</span>
+        <span id="drawerProgress" class="badge-count">0/8</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main id="appMain">
+
+    <!-- HERO SECTION -->
+    <section id="beranda" class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="eyebrow">
+            <span class="dot-pulse"></span>
+            <span>Jl. Besar Ijen No. 25A, Malang • Diresmikan 4 Mei 1968</span>
+          </div>
+          <h1>Menyusuri Jejak Keberanian, <span>Merawat Ingatan</span> Bangsa.</h1>
+          <p class="hero-desc">
+            Dirancang oleh arsitek <strong>Ir. Soemadi</strong> atas prakarsa Brigjen TNI (Purn.) Soerachman, Museum Brawijaya menyimpan saksi bisu perjuangan rakyat Jawa Timur dan pelajar TRIP mempertahankan kemerdekaan. Dengarkan cerita pemandu interaktif dan kumpulkan stempel kunjunganmu.
+          </p>
+          <div class="hero-cta-row">
+            <a href="#katalog" class="btn-primary" onclick="navigateSection('katalog', event)">
+              <span>Jelajahi Katalog</span>
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                <line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </a>
+            <button type="button" class="btn-secondary" onclick="openPassport('paspor')">
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="8" r="6"></circle><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"></path>
+              </svg>
+              <span>Paspor Jejak Kunjungan</span>
+            </button>
+          </div>
+
+          <div class="hero-stats">
+            <div>
+              <div class="stat-num">1968</div>
+              <div class="stat-label">Berdiri sejak 4 Mei di kawasan cagar budaya Ijen</div>
+            </div>
+            <div>
+              <div class="stat-num" style="color: var(--terracotta);">5 Zona</div>
+              <div class="stat-label">Alur kronologis sejarah perjuangan 1945–1976</div>
+            </div>
+            <div>
+              <div class="stat-num" style="color: var(--brass);">Cash Only</div>
+              <div class="stat-label">Tiket masuk tunai langsung di loket museum</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-showcase">
+          <div class="showcase-head">
+            <span>Dokumentasi Fasad & Pelataran</span>
+            <span>Arsitek Ir. Soemadi</span>
+          </div>
+          <div class="showcase-grid">
+            <div class="photo-frame" onclick="openLightbox('hero-fasad')">
+              <img id="img-hero-fasad" src="" alt="Fasad Gedung Museum Brawijaya Malang" />
+              <div class="photo-overlay">
+                <span class="photo-tag">Fasad Utama</span>
+                <div class="photo-caption">Gedung Museum Brawijaya</div>
+                <button type="button" class="curator-upload-btn btn-brass" style="display:none; margin-top:8px; padding:5px 10px; font-size:0.7rem;" onclick="triggerPhotoUpload('hero-fasad', event)">Ganti Foto Fasad</button>
+              </div>
+            </div>
+            <div class="photo-frame" onclick="openLightbox('hero-halaman')">
+              <img id="img-hero-halaman" src="" alt="Halaman Tengah Agni Nirbhaya" />
+              <div class="photo-overlay">
+                <span class="photo-tag" style="background: var(--brass); color: var(--olive-dark);">Agni Nirbhaya</span>
+                <div class="photo-caption">Halaman Tengah</div>
+                <button type="button" class="curator-upload-btn btn-brass" style="display:none; margin-top:8px; padding:5px 10px; font-size:0.7rem;" onclick="triggerPhotoUpload('hero-halaman', event)">Ganti Foto</button>
+              </div>
+            </div>
+          </div>
+          <div class="motto-card">
+            <div>
+              <div style="font-size:0.68rem; text-transform:uppercase; letter-spacing:0.14em; color:var(--brass-light); font-weight:700;">Semboyan Brawijaya</div>
+              <div style="font-family:Georgia,serif; font-style:italic; font-size:1.05rem;">“Citra Uthapana Cakra”</div>
+              <div style="font-size:0.75rem; opacity:0.82;">Sinar yang membangkitkan semangat keberanian.</div>
+            </div>
+            <button type="button" class="btn-brass" onclick="openFeaturedAudio()">
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              </svg>
+              <span>Audio Guide</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- KATALOG KOLEKSI IKONIK -->
+    <section id="katalog" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">Arsip Foto & Artefak Terpilih</span>
+          <h2 class="section-title">Katalog 8 Koleksi Ikonik Museum Brawijaya</h2>
+          <p class="section-sub">
+            Klik kartu koleksi untuk mendengarkan kisah pemandu ramah Gen Z, membaca insight relevansi masa kini, atau menandai koleksi yang sudah kamu temukan di museum.
+          </p>
+        </div>
+
+        <!-- PANEL MODE KURATOR (SIMPAN PERMANEN & PUSH LANGSUNG KE GITHUB) -->
+        <div id="curatorPanel" class="curator-panel">
+          <div class="curator-top">
+            <div>
+              <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+                <h3 style="color:var(--brass-light); font-size:1.15rem;">Mode Kurator — Simpan Permanen ke GitHub & Vercel</h3>
+                <span id="curatorStatsBadge" style="background:rgba(255,255,255,0.14); padding:3px 10px; border-radius:999px; font-size:0.72rem; font-weight:700;">0 foto • 0 audio</span>
+              </div>
+              <p style="font-size:0.8rem; opacity:0.85; margin-top:4px;">
+                Foto & audio yang kamu unggah otomatis tersimpan di perangkat ini. Agar tampil permanen untuk semua pengunjung di Vercel (dan tetap bisa kamu ubah kapan saja), klik <strong>Unduh index.html Permanen</strong> atau isi form <strong>Simpan Permanen ke GitHub</strong> di bawah.
+              </p>
+            </div>
+            <div class="curator-btn-group">
+              <button type="button" class="btn-brass" onclick="downloadPermanentHTML()">
+                <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                <span>Unduh index.html Permanen</span>
+              </button>
+              <button type="button" class="btn-ghost-light" onclick="resetLocalDrafts()">Reset Draft Lokal</button>
+            </div>
+          </div>
+
+          <div class="github-box">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:6px; align-items:center;">
+              <strong style="color:var(--brass-light); font-size:0.86rem;">Simpan & Push Langsung ke GitHub (Otomatis Update Vercel)</strong>
+              <span style="font-size:0.7rem; opacity:0.72;">Token hanya disimpan di browser HP/laptop admin ini</span>
+            </div>
+            <div class="github-grid">
+              <div>
+                <label class="gh-label" for="ghRepo">Username / Nama Repo GitHub</label>
+                <input id="ghRepo" class="gh-input" type="text" placeholder="contoh: username/katalog-museum-brawijaya" />
+              </div>
+              <div>
+                <label class="gh-label" for="ghBranch">Branch & Nama File</label>
+                <div style="display:flex; gap:6px;">
+                  <input id="ghBranch" class="gh-input" type="text" value="main" style="width:78px;" />
+                  <input id="ghPath" class="gh-input" type="text" value="index.html" />
+                </div>
+              </div>
+              <div>
+                <label class="gh-label" for="ghToken">GitHub Personal Access Token</label>
+                <input id="ghToken" class="gh-input" type="password" placeholder="ghp_xxxx atau github_pat_xxxx" />
+              </div>
+              <div>
+                <button type="button" id="ghSaveBtn" class="btn-terracotta" onclick="pushToGitHubPermanent()">
+                  <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line>
+                  </svg>
+                  <span id="ghSaveLabel">Simpan Permanen ke GitHub</span>
+                </button>
+              </div>
+            </div>
+            <p id="ghStatusMsg" style="display:none; margin-top:10px; font-size:0.78rem; padding:9px 12px; border-radius:10px; background:rgba(255,255,255,0.09); color:var(--brass-light);"></p>
+          </div>
+        </div>
+
+        <input type="file" id="photoFileInput" accept="image/*" style="display:none;" />
+        <input type="file" id="audioFileInput" accept="audio/*" style="display:none;" />
+
+        <!-- FILTER & SEARCH -->
+        <div class="catalog-controls">
+          <div class="filter-pills" id="filterPills">
+            <button type="button" class="filter-pill active" data-zone="Semua" onclick="setFilterZone('Semua')">Semua Zona</button>
+            <button type="button" class="filter-pill" data-zone="Zona Outdoor" onclick="setFilterZone('Zona Outdoor')">Zona Outdoor</button>
+            <button type="button" class="filter-pill" data-zone="Ruang Lobi" onclick="setFilterZone('Ruang Lobi')">Ruang Lobi</button>
+            <button type="button" class="filter-pill" data-zone="Ruang Koleksi I" onclick="setFilterZone('Ruang Koleksi I')">Ruang Koleksi I</button>
+            <button type="button" class="filter-pill" data-zone="Ruang Koleksi II" onclick="setFilterZone('Ruang Koleksi II')">Ruang Koleksi II</button>
+          </div>
+
+          <div class="search-wrap">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="text" id="searchInput" class="search-input" placeholder="Cari Gerbong Maut, Sudirman, TRIP..." oninput="handleSearchInput(this.value)" />
+          </div>
+        </div>
+
+        <div id="catalogGrid" class="catalog-grid blur-swap"></div>
+      </div>
+    </section>
+
+    <!-- PETA ZONA KRONOLOGIS -->
+    <section id="zona" class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">Panduan Eksplorasi Ruang</span>
+          <h2 class="section-title">Peta 5 Zona & Alur Kunjungan Kronologis</h2>
+          <p class="section-sub">Pilih zona di bawah untuk melihat sorotan artefak utama, estimasi durasi, dan tips berfoto di setiap area museum.</p>
+        </div>
+
+        <div class="zone-layout">
+          <div id="zoneButtons" class="zone-list"></div>
+          <div id="zoneDetail" class="zone-detail blur-swap"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GALERI SUASANA MUSEUM -->
+    <section id="galeri" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">Dokumentasi Visual & Arsitektur</span>
+          <h2 class="section-title">Galeri Suasana & Sudut Estetik Museum</h2>
+          <p class="section-sub">Klik foto untuk memperbesar tampilan layar penuh. Di Mode Kurator, keempat slot foto galeri ini juga bisa kamu ganti dengan foto dokumentasi asli.</p>
+        </div>
+        <div id="galleryGrid" class="gallery-grid"></div>
+      </div>
+    </section>
+
+    <!-- INFORMASI KUNJUNGAN (CASH ONLY) -->
+    <section id="kunjungan" class="visit-section">
+      <div class="container visit-grid">
+        <div>
+          <span class="section-kicker" style="color: var(--brass-light);">Rencanakan Kunjungan</span>
+          <h2 class="section-title" style="color: var(--bg-ivory);">Informasi Kunjungan & Tiket Masuk</h2>
+          <p style="font-size: 0.92rem; opacity: 0.85; margin-bottom: 20px;">
+            Berlokasi di kawasan cagar budaya Jalan Besar Ijen yang sejuk dan rindang, Museum Brawijaya buka setiap hari untuk pelajar, mahasiswa, maupun wisatawan umum.
+          </p>
+
+          <div class="info-item">
+            <svg class="icon-lg" style="color: var(--brass-light); margin-top: 2px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+            <div>
+              <strong style="font-size:0.9rem;">Jam Operasional Museum</strong>
+              <p style="font-size:0.82rem; opacity:0.85;">Senin – Minggu: <strong>08.00 – 15.00 WIB</strong> (Loket tutup pukul 14.30 WIB).</p>
+            </div>
+          </div>
+
+          <div class="info-item">
+            <svg class="icon-lg" style="color: var(--brass-light); margin-top: 2px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle>
+            </svg>
+            <div>
+              <strong style="font-size:0.9rem;">Alamat Lokasi</strong>
+              <p style="font-size:0.82rem; opacity:0.85;">Jl. Besar Ijen No. 25A, Kel. Gading Kasri, Kec. Klojen, Kota Malang, Jawa Timur 65115.</p>
+            </div>
+          </div>
+
+          <div class="info-item">
+            <svg class="icon-lg" style="color: var(--brass-light); margin-top: 2px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle>
+            </svg>
+            <div>
+              <strong style="font-size:0.9rem;">Etika Fotografi Ruang Pamer</strong>
+              <p style="font-size:0.82rem; opacity:0.85;">Bebas berfoto & membuat konten pribadi <strong>tanpa flash</strong>, serta dilarang menyentuh atau menaiki artefak bersejarah.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="cash-card">
+          <div class="cash-banner">
+            <div>
+              <span style="font-size:0.68rem; font-weight:800; text-transform:uppercase; letter-spacing:0.12em; background:#fff; color:var(--terracotta); padding:2px 8px; border-radius:999px;">Penting • Loket Masuk</span>
+              <h3 style="font-size:1.35rem; margin-top:5px;">Hanya Menerima Tunai (Cash Only)</h3>
+            </div>
+            <span style="background:var(--olive); color:var(--brass-light); padding:6px 12px; border-radius:999px; font-size:0.75rem; font-weight:700;">Beli di Loket</span>
+          </div>
+
+          <p style="font-size:0.88rem; color:var(--muted);">
+            Museum Brawijaya Malang <strong>tidak melayani E-Ticket online maupun pembayaran non-tunai (QRIS/Debit)</strong>. Pembelian tiket dilakukan langsung di loket masuk utama menggunakan uang tunai.
+          </p>
+
+          <div class="tariff-grid">
+            <div class="tariff-box">
+              <div style="font-size:0.7rem; font-weight:800; text-transform:uppercase; color:var(--brass);">Umum</div>
+              <div style="font-family:Georgia,serif; font-size:1.4rem; font-weight:700; color:var(--olive); margin:4px 0;">Rp 10.000</div>
+              <div style="font-size:0.74rem; color:var(--muted);">Per orang (Tunai)</div>
+            </div>
+            <div class="tariff-box">
+              <div style="font-size:0.7rem; font-weight:800; text-transform:uppercase; color:var(--brass);">Pelajar / Mahasiswa</div>
+              <div style="font-family:Georgia,serif; font-size:1.4rem; font-weight:700; color:var(--olive); margin:4px 0;">Rp 10.000</div>
+              <div style="font-size:0.74rem; color:var(--muted);">Tunjukkan kartu pelajar/KTM</div>
+            </div>
+            <div class="tariff-box">
+              <div style="font-size:0.7rem; font-weight:800; text-transform:uppercase; color:var(--terracotta);">Rombongan</div>
+              <div style="font-family:Georgia,serif; font-size:1.25rem; font-weight:700; color:var(--olive); margin:6px 0;">Konfirmasi Loket</div>
+              <div style="font-size:0.74rem; color:var(--muted);">Sekolah / instansi</div>
+            </div>
+          </div>
+
+          <div style="background:rgba(46, 59, 43, 0.07); border:1px solid var(--border-soft); border-radius:14px; padding:14px; font-size:0.82rem; color:var(--ink);">
+            <strong style="color:var(--olive);">Tips Sebelum Datang:</strong> Siapkan uang tunai pecahan pas (Rp 10.000 / Rp 20.000) sebelum tiba di Jl. Besar Ijen No. 25A agar transaksi loket lebih cepat.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer style="padding: 28px 0; border-top: 1px solid var(--border-soft); text-align: center; font-size: 0.78rem; color: var(--muted);">
+      <div class="container">
+        <strong>E-Katalog Digital Museum Brawijaya Malang</strong> • Jl. Besar Ijen No. 25A, Malang • <em>“Citra Uthapana Cakra”</em>
+      </div>
+    </footer>
+
+  </main>
+
+  <!-- FLOATING PROGRESS PILL -->
+  <button type="button" class="floating-pill" onclick="openPassport('paspor')">
+    <svg class="icon" style="color: var(--brass-light);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="12" cy="8" r="6"></circle><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"></path>
+    </svg>
+    <div style="text-align:left;">
+      <div style="font-size:0.72rem; font-weight:800; color:var(--brass-light);">Jejak Eksplorasi • <span id="pillCount">0/8</span></div>
+      <div id="pillRank" style="font-size:0.68rem; opacity:0.85;">Pengunjung Pemula</div>
+    </div>
+    <span style="background:var(--terracotta); color:#fff; padding:4px 10px; border-radius:999px; font-size:0.7rem; font-weight:700;">Paspor</span>
+  </button>
+
+  <!-- MODAL DETAIL KOLEKSI & AUDIO PEMANDU -->
+  <div id="artifactModal" class="modal-backdrop" onclick="if(event.target===this) closeArtifactModal()">
+    <div class="modal-box">
+      <div style="position:sticky; top:0; z-index:10; background:var(--bg-card); padding:15px 20px; border-bottom:1px solid var(--border-soft); display:flex; align-items:center; justify-content:space-between; gap:10px;">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span id="mCode" class="badge-code">MB-01</span>
+          <span id="mZone" class="badge-zone">Zona Outdoor</span>
+          <span id="mYear" style="font-size:0.75rem; font-weight:700; color:var(--muted);">1947</span>
+        </div>
+        <button type="button" onclick="closeArtifactModal()" style="width:36px; height:36px; border-radius:50%; background:var(--bg-sand); color:var(--olive); font-weight:800;">✕</button>
+      </div>
+
+      <div style="padding:22px;">
+        <div class="photo-frame" style="aspect-ratio:16/9; margin-bottom:18px;" onclick="openLightbox(activeModalId)">
+          <img id="mImg" src="" alt="" />
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:12px;">
+          <div>
+            <h3 id="mTitle" style="font-size:1.5rem; color:var(--olive);">Judul Koleksi</h3>
+            <p id="mLoc" style="font-size:0.8rem; font-weight:700; color:var(--brass); margin-top:3px;">Lokasi</p>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button type="button" id="mVisitBtn" class="btn-card-stamp" style="width:auto; padding:9px 15px;">Tandai Sudah Dilihat</button>
+            <button type="button" id="mFavBtn" class="fav-btn" style="width:38px; height:38px;" aria-label="Favorit">♥</button>
+          </div>
+        </div>
+
+        <!-- AUDIO PEMANDU INTERAKTIF -->
+        <div class="audio-box">
+          <div class="audio-top">
+            <div style="display:flex; align-items:center; gap:12px;">
+              <button type="button" id="playBtn" class="play-circle" onclick="toggleAudio()" aria-label="Putar Audio Pemandu">
+                <svg id="playSvg" class="icon" viewBox="0 0 24 24" fill="currentColor">
+                  <polygon points="6 4 20 12 6 20 6 4"></polygon>
+                </svg>
+              </button>
+              <div>
+                <div style="font-size:0.68rem; font-weight:800; text-transform:uppercase; letter-spacing:0.12em; color:var(--terracotta);">Audio Pemandu Interaktif</div>
+                <div id="mAudioTitle" style="font-family:Georgia,serif; font-weight:700; color:var(--olive); font-size:0.98rem;">Cerita Pemandu</div>
+              </div>
+            </div>
+            <div id="mCuratorAudioBtns" style="display:none; gap:6px; flex-wrap:wrap;">
+              <button type="button" id="micBtn" class="btn-terracotta" style="width:auto; padding:7px 11px; font-size:0.72rem;" onclick="toggleMicRecord()">Rekam Mic HP</button>
+              <button type="button" class="btn-brass" style="padding:7px 11px; font-size:0.72rem;" onclick="triggerAudioUpload()">Unggah MP3/WAV</button>
+            </div>
+          </div>
+
+          <div class="progress-track" onclick="seekAudio(event)">
+            <div id="audioBar" class="progress-fill"></div>
+          </div>
+          <div style="display:flex; justify-content:space-between; font-size:0.72rem; color:var(--muted); font-family:monospace;">
+            <span id="audioCur">00:00</span>
+            <span id="audioTot">00:45</span>
+          </div>
+
+          <div style="margin-top:12px; padding:12px; border-radius:12px; background:var(--bg-card); border:1px solid var(--border-soft); font-size:0.83rem; font-style:italic; color:var(--ink);" id="mTranscript"></div>
+        </div>
+
+        <h4 style="color:var(--olive); margin-bottom:6px;">Latar Belakang Sejarah</h4>
+        <p id="mHistory" style="font-size:0.9rem; color:var(--muted); margin-bottom:16px;"></p>
+
+        <div style="background:var(--olive); color:var(--bg-ivory); border-left:4px solid var(--brass); border-radius:16px; padding:16px;">
+          <div style="font-size:0.72rem; font-weight:800; text-transform:uppercase; letter-spacing:0.12em; color:var(--brass-light); margin-bottom:5px;">Kenapa Ini Penting Bagi Generasi Muda?</div>
+          <p id="mGenZ" style="font-size:0.88rem; opacity:0.92;"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PASPOR DIGITAL & KARTU STORY INSTAGRAM -->
+  <div id="passportModal" class="modal-backdrop" onclick="if(event.target===this) closePassport()">
+    <div class="modal-box" style="max-width: 840px;">
+      <div style="background:var(--olive); color:var(--bg-ivory); padding:18px 22px; display:flex; align-items:center; justify-content:space-between;">
+        <div>
+          <div style="font-size:0.68rem; font-weight:800; text-transform:uppercase; letter-spacing:0.15em; color:var(--brass-light);">Paspor Eksplorasi Pengunjung</div>
+          <h3 style="font-size:1.35rem;">Jejak Kunjungan Saya</h3>
+        </div>
+        <button type="button" onclick="closePassport()" style="width:36px; height:36px; border-radius:50%; background:rgba(255,255,255,0.14); color:#fff; font-weight:800;">✕</button>
+      </div>
+
+      <div style="background:var(--bg-sand); padding:16px 22px; border-bottom:1px solid var(--border-soft);">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+          <div>
+            <span style="font-size:0.7rem; font-weight:700; text-transform:uppercase; color:var(--muted);">Peringkat Penjelajah</span>
+            <h4 id="pRankTitle" style="font-size:1.2rem; color:var(--olive);">Pengunjung Pemula</h4>
+          </div>
+          <div id="pCountText" style="font-family:Georgia,serif; font-size:1.35rem; font-weight:700; color:var(--terracotta);">0 / 8</div>
+        </div>
+        <div class="progress-track" style="margin:0;">
+          <div id="pProgressBar" class="progress-fill" style="background:linear-gradient(90deg, var(--olive), var(--brass), var(--terracotta));"></div>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:8px; padding:12px 22px 0; border-bottom:1px solid var(--border-soft); overflow-x:auto;">
+        <button type="button" id="tab-paspor" class="filter-pill active" style="border-radius:12px 12px 0 0;" onclick="switchPassportTab('paspor')">Stempel Jejak (8)</button>
+        <button type="button" id="tab-favorit" class="filter-pill" style="border-radius:12px 12px 0 0;" onclick="switchPassportTab('favorit')">Favoritku</button>
+        <button type="button" id="tab-story" class="filter-pill" style="border-radius:12px 12px 0 0;" onclick="switchPassportTab('story')">Kartu Story IG (PNG)</button>
+      </div>
+
+      <div id="passportBody" class="blur-swap" style="padding:22px;"></div>
+    </div>
+  </div>
+
+  <!-- LIGHTBOX FOTO LAYAR PENUH -->
+  <div id="lightboxModal" class="modal-backdrop" onclick="if(event.target===this) closeLightbox()">
+    <div style="max-width:920px; width:100%;">
+      <div style="display:flex; justify-content:space-between; align-items:center; color:#fff; margin-bottom:10px;">
+        <h3 id="lbTitle" style="font-size:1.15rem;">Dokumentasi Museum</h3>
+        <button type="button" onclick="closeLightbox()" style="width:38px; height:38px; border-radius:50%; background:rgba(255,255,255,0.18); color:#fff; font-weight:800;">✕</button>
+      </div>
+      <div style="background:var(--olive-dark); border:1px solid var(--brass); border-radius:18px; overflow:hidden; max-height:76vh; display:flex; align-items:center; justify-content:center;">
+        <img id="lbImg" src="" alt="" style="max-height:76vh; width:auto; object-fit:contain;" />
+      </div>
+      <p id="lbDesc" style="color:rgba(255,255,255,0.85); font-size:0.84rem; text-align:center; margin-top:10px;"></p>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toastBox" class="toast">
+    <span style="color:var(--brass-light);">✓</span>
+    <span id="toastText">Tersimpan!</span>
+  </div>
+
+  <script>
+    // ==================== 1. SVG ARTWORK FALLBACK GENERATOR (ANTI BROKEN IMAGE) ====================
+    function escXml(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function makeHeritageSVG(code, title, subtitle, kind) {
+      var art = '<circle cx="480" cy="195" r="56" fill="#B58938" fill-opacity="0.22" stroke="#CFA452" stroke-width="2.5"/>' +
+                '<polygon points="480,150 493,182 526,185 501,207 509,238 480,221 451,238 459,207 434,185 467,182" fill="#CFA452" fill-opacity="0.8"/>';
+      if (kind === 'gerbong') {
+        art = '<rect x="275" y="135" width="410" height="122" rx="8" fill="#A64B2A" fill-opacity="0.35" stroke="#CFA452" stroke-width="2.5"/>' +
+              '<line x1="360" y1="135" x2="360" y2="257" stroke="#CFA452" stroke-width="2"/>' +
+              '<line x1="480" y1="135" x2="480" y2="257" stroke="#CFA452" stroke-width="2"/>' +
+              '<line x1="600" y1="135" x2="600" y2="257" stroke="#CFA452" stroke-width="2"/>' +
+              '<circle cx="335" cy="274" r="17" fill="#1E281C" stroke="#CFA452" stroke-width="3"/>' +
+              '<circle cx="625" cy="274" r="17" fill="#1E281C" stroke="#CFA452" stroke-width="3"/>';
+      } else if (kind === 'mobil') {
+        art = '<path d="M275 235 L320 182 L565 182 L630 215 L685 225 L685 255 L265 255 Z" fill="#CFA452" fill-opacity="0.24" stroke="#CFA452" stroke-width="2.5"/>' +
+              '<circle cx="350" cy="260" r="23" fill="#1E281C" stroke="#CFA452" stroke-width="3.5"/>' +
+              '<circle cx="610" cy="260" r="23" fill="#1E281C" stroke="#CFA452" stroke-width="3.5"/>' +
+              '<rect x="444" y="218" width="72" height="22" rx="4" fill="#A64B2A"/>' +
+              '<text x="480" y="234" text-anchor="middle" fill="#fff" font-family="monospace" font-size="13" font-weight="bold">N - 1</text>';
+      } else if (kind === 'tank') {
+        art = '<rect x="360" y="145" width="210" height="46" rx="10" fill="#CFA452" fill-opacity="0.24" stroke="#CFA452" stroke-width="2.5"/>' +
+              '<line x1="570" y1="168" x2="680" y2="155" stroke="#CFA452" stroke-width="6" stroke-linecap="round"/>' +
+              '<rect x="285" y="191" width="390" height="56" rx="14" fill="#43553F" stroke="#CFA452" stroke-width="2.5"/>' +
+              '<rect x="275" y="242" width="410" height="30" rx="15" fill="#1E281C" stroke="#CFA452" stroke-width="3"/>';
+      } else if (kind === 'fasad') {
+        art = '<polygon points="225,165 480,108 735,165" fill="#A64B2A" fill-opacity="0.45" stroke="#CFA452" stroke-width="2.5"/>' +
+              '<rect x="245" y="165" width="470" height="112" fill="#CFA452" fill-opacity="0.16" stroke="#CFA452" stroke-width="2"/>' +
+              '<rect x="445" y="196" width="70" height="81" fill="#1E281C" stroke="#CFA452" stroke-width="2"/>';
+      }
+
+      var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="960" height="600" viewBox="0 0 960 600">' +
+        '<rect width="960" height="600" fill="#2E3B2B"/>' +
+        '<rect x="28" y="28" width="904" height="544" rx="20" fill="none" stroke="#CFA452" stroke-opacity="0.55" stroke-width="2"/>' +
+        art +
+        '<text x="480" y="340" text-anchor="middle" fill="#D6AE60" font-family="sans-serif" font-size="13" font-weight="bold" letter-spacing="4">ARSIP ' + escXml(code) + ' • MUSEUM BRAWIJAYA</text>' +
+        '<text x="480" y="386" text-anchor="middle" fill="#F7F4EB" font-family="Georgia,serif" font-size="28" font-weight="bold">' + escXml(title) + '</text>' +
+        '<text x="480" y="426" text-anchor="middle" fill="#EDE6D6" font-family="sans-serif" font-size="15">' + escXml(subtitle) + '</text>' +
+        '<line x1="340" y1="462" x2="620" y2="462" stroke="#A64B2A" stroke-width="3"/>' +
+        '<text x="480" y="498" text-anchor="middle" fill="#D6AE60" font-family="sans-serif" font-size="12" letter-spacing="3">CITRA UTHAPANA CAKRA • JL. BESAR IJEN NO. 25A MALANG</text>' +
+        '</svg>';
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
+    // ==================== 2. DATA UTAMA MUSEUM BRAWIJAYA ====================
+    var heroSlots = {
+      'hero-fasad': {
+        title: 'Fasad Gedung Museum Brawijaya',
+        desc: 'Arsitektur klasik rancangan Ir. Soemadi di Jl. Besar Ijen No. 25A Malang, diresmikan 4 Mei 1968.',
+        defaultImg: makeHeritageSVG('UTAMA', 'Fasad Gedung Museum Brawijaya', 'Karya Arsitek Ir. Soemadi • Est. 4 Mei 1968', 'fasad')
+      },
+      'hero-halaman': {
+        title: 'Halaman Tengah Agni Nirbhaya',
+        desc: 'Pelataran terbuka Agni Nirbhaya yang menyimpan Gerbong Maut Bondowoso dan Perahu Segigir.',
+        defaultImg: makeHeritageSVG('PELATARAN', 'Halaman Tengah Agni Nirbhaya', 'Ruang Terbuka Gerbong Maut & Perahu Segigir', 'gerbong')
+      }
+    };
+
+    var artifacts = [
+      {
+        id: 'gerbong-maut',
+        code: 'MB-01',
+        title: 'Gerbong Maut Bondowoso (GR 10152)',
+        year: '23 Nov 1947',
+        zone: 'Zona Outdoor',
+        location: 'Halaman Tengah (Agni Nirbhaya)',
+        defaultImg: makeHeritageSVG('MB-01', 'Gerbong Maut Bondowoso GR 10152', 'Saksi Tragedi 100 Pejuang • 23 November 1947', 'gerbong'),
+        shortDesc: 'Gerbong barang tertutup saksi tragedi pemindahan 100 tawanan pejuang dari Bondowoso menuju Surabaya tanpa ventilasi dan air.',
+        history: 'Pada 23 November 1947, 100 pejuang kemerdekaan diangkut menggunakan tiga gerbong barang tertutup rapat dari Stasiun Bondowoso menuju Penjara Kalisosok Surabaya. Dalam perjalanan terik selama 16 jam tanpa udara maupun air minum, 46 pejuang gugur lemas di dalam gerbong nomor seri GR 10152 ini.',
+        genZInsight: 'Melihat langsung dinding besi Gerbong Maut mengingatkan kita bahwa kemerdekaan bukan sekadar tanggal merah—ada pengorbanan nyawa anak-anak muda di baliknya.',
+        audioTitle: 'Cerita dari Balik Dinding Besi GR 10152',
+        duration: 46,
+        transcript: 'Halo sobat sejarah! Coba berhenti sejenak di depan gerbong kereta tua ini. Tahu nggak, pada 23 November 1947, seratus pejuang kemerdekaan kita dipaksa masuk berdesakan ke gerbong besi tertutup rapat ini! Bayangkan panasnya perjalanan enam belas jam dari Bondowoso ke Surabaya tanpa jendela udara dan tanpa setetes air pun. Empat puluh enam pahlawan gugur di balik dinding ini demi mempertahankan merah putih.'
+      },
+      {
+        id: 'mobil-sudirman',
+        code: 'MB-02',
+        title: 'Mobil Dinas Jenderal Sudirman (N-1)',
+        year: '1945 – 1948',
+        zone: 'Ruang Lobi',
+        location: 'Ruang Utama & Lobi Kehormatan',
+        defaultImg: makeHeritageSVG('MB-02', 'Mobil Dinas Jenderal Sudirman N-1', 'Kendaraan Dinas Panglima Besar • Revolusi Fisik', 'mobil'),
+        shortDesc: 'Sedan klasik berpelat nomor N-1 yang digunakan Panglima Besar Jenderal Sudirman sebelum memimpin perang gerilya.',
+        history: 'Mobil sedan DeSoto/Chevrolet keluaran Amerika Serikat berpelat nomor N-1 ini mendampingi Jenderal Sudirman dalam tugas komando masa revolusi fisik (1945–1948), sebelum beliau memilih turun dari mobil dan masuk hutan memimpin gerilya dalam kondisi sakit.',
+        genZInsight: 'Pelat N-1 ini simbol kepemimpinan yang melayani: Jenderal Sudirman rela meninggalkan fasilitas mobil dinas demi berjalan kaki bersama rakyat dan pasukannya.',
+        audioTitle: 'Pelat N-1 & Pilihan Berani Sang Panglima',
+        duration: 44,
+        transcript: 'Halo teman-teman! Lihat mobil sedan klasik gagah berpelat nomor N-1 ini? Ini kendaraan dinas Panglima Besar Jenderal Sudirman. Yang bikin kagum, saat Belanda menyerang tahun 1948, beliau justru turun dari mobil mewah ini dan memilih berjalan kaki maupun ditandu masuk hutan memimpin perang gerilya dalam kondisi sakit paru-paru!'
+      },
+      {
+        id: 'tank-amtrack',
+        code: 'MB-03',
+        title: 'Tank Amtrack LVT-4',
+        year: '1945 – 1962',
+        zone: 'Zona Outdoor',
+        location: 'Halaman Depan (Agneya Yasas)',
+        defaultImg: makeHeritageSVG('MB-03', 'Tank Amtrack LVT-4', 'Kendaraan Lapis Baja Amfibi • Pertempuran Surabaya', 'tank'),
+        shortDesc: 'Kendaraan lapis baja amfibi yang berperan dalam Pertempuran Surabaya 1945 hingga Operasi Trikora.',
+        history: 'Landing Vehicle Tracked (LVT-4) atau Tank Amtrack mampu melintasi medan darat berlumpur sekaligus perairan. Kendaraan tempur ini direbut dan dioperasikan oleh TNI dalam mempertahankan kemerdekaan di Jawa Timur.',
+        genZInsight: 'Bukti kecerdikan teknis para pejuang: alutsista bekas lawan mampu dipelajari dan dirawat secara mandiri di tengah keterbatasan.',
+        audioTitle: 'Si Raksasa Amfibi Penjaga Kedaulatan',
+        duration: 40,
+        transcript: 'Selamat datang di pelataran depan Museum Brawijaya! Kenalin, ini Tank Amtrack LVT-4. Disebut amfibi karena kendaraan baja ini sanggup melibas medan darat berlumpur sekaligus mengapung di air. Roda rantainya jadi saksi ketangguhan prajurit Brawijaya dari Pertempuran Surabaya 1945 hingga Operasi Trikora!'
+      },
+      {
+        id: 'meriam-psu',
+        code: 'MB-04',
+        title: 'Meriam Penangkis Serangan Udara (PSU)',
+        year: '1945 – 1949',
+        zone: 'Zona Outdoor',
+        location: 'Halaman Depan (Agneya Yasas)',
+        defaultImg: makeHeritageSVG('MB-04', 'Meriam Penangkis Serangan Udara', 'Artileri Pertahanan Langit Jawa Timur', 'tank'),
+        shortDesc: 'Artileri pertahanan udara yang menjaga langit Jawa Timur dari gempuran pesawat tempur musuh.',
+        history: 'Meriam PSU menjadi andalan kesatuan artileri pertahanan udara Republik Indonesia saat menghadapi serangan udara pada Agresi Militer Belanda I dan II di Malang dan Surabaya.',
+        genZInsight: 'Keberanian awak meriam pertahanan udara menjaga moral warga sipil agar tidak mundur sejengkal pun saat ancaman datang dari langit.',
+        audioTitle: 'Benteng Langit Jawa Timur',
+        duration: 38,
+        transcript: 'Coba lihat laras meriam yang mendongak tajam ke langit ini! Ini adalah Meriam Penangkis Serangan Udara atau PSU. Saat pesawat-pesawat tempur musuh menggempur langit Malang dan Surabaya, para prajurit artileri berdiri gagah mengawaki meriam ini tanpa gentar.'
+      },
+      {
+        id: 'perahu-segigir',
+        code: 'MB-05',
+        title: 'Perahu Segigir Selat Madura',
+        year: '1947 – 1948',
+        zone: 'Ruang Koleksi I',
+        location: 'Area Koleksi I & Pelataran Tengah',
+        defaultImg: makeHeritageSVG('MB-05', 'Perahu Segigir Selat Madura', 'Kurir Logistik & Sandi Rahasia Menembus Blokade', 'gerbong'),
+        shortDesc: 'Perahu kayu tradisional penghubung logistik, obat-obatan, dan kurir sandi rahasia melintasi Selat Madura.',
+        history: 'Ketika kapal patroli Belanda memblokade ketat perairan Selat Madura, nelayan dan pejuang menggunakan Perahu Segigir ini pada malam hari untuk menyelundupkan obat-obatan, senjata, dan pesan komando.',
+        genZInsight: 'Kolaborasi prajurit dan masyarakat sipil membuktikan bahwa persatuan akar rumput tak mudah dipatahkan oleh blokade militer.',
+        audioTitle: 'Misi Rahasia Menembus Selat Madura',
+        duration: 42,
+        transcript: 'Kelihatannya seperti perahu nelayan biasa, ya? Justru penyamaran itulah kuncinya! Saat Selat Madura diblokade ketat, para nelayan dan pejuang mendayung Perahu Segigir ini di tengah gelap malam tanpa lampu untuk menyelundupkan obat-obatan dan sandi rahasia.'
+      },
+      {
+        id: 'bambu-runcing',
+        code: 'MB-06',
+        title: 'Bambu Runcing & Senjata Perjuangan Rakyat',
+        year: '1945',
+        zone: 'Ruang Koleksi I',
+        location: 'Ruang Koleksi I (Era 1945–1949)',
+        defaultImg: makeHeritageSVG('MB-06', 'Bambu Runcing & Senjata Rakyat', 'Dari Bambu Runcing hingga Rampasan Perang 1945', 'star'),
+        shortDesc: 'Perpaduan ikonik bambu runcing laskar rakyat dengan senapan mesin Sten Gun dan Bren hasil rampasan perang.',
+        history: 'Menampilkan evolusi persenjataan pejuang Jawa Timur: dari bambu runcing tradisional yang didoakan para ulama hingga senjata modern hasil pelucutan tentara Jepang dan pertempuran Surabaya 1945.',
+        genZInsight: 'Keterbatasan alat tidak pernah menjadi alasan menyerah; keberanian kolektif mengubah apa pun di tangan menjadi kekuatan.',
+        audioTitle: 'Dari Bambu Runcing ke Senapan Mesin',
+        duration: 40,
+        transcript: 'Di balik kaca pamer Ruang Koleksi Satu, kamu bisa melihat bilah bambu runcing berdampingan dengan senapan mesin Bren dan Sten Gun! Awalnya rakyat berjuang dengan bambu runcing, lalu berkat keberanian melucuti pasukan lawan, senjata modern itu berhasil direbut.'
+      },
+      {
+        id: 'pahlawan-trip',
+        code: 'MB-07',
+        title: 'Monumen & Koleksi Pahlawan TRIP Malang',
+        year: '31 Jul 1947',
+        zone: 'Ruang Koleksi II',
+        location: 'Ruang Koleksi II (Era 1950–1976)',
+        defaultImg: makeHeritageSVG('MB-07', 'Pahlawan TRIP Malang', '35 Pelajar Pejuang Gugur di Jalan Salak • 31 Juli 1947', 'star'),
+        shortDesc: 'Mengenang pengorbanan 35 pelajar Tentara Republik Indonesia Pelajar (TRIP) yang gugur di Jalan Salak Malang.',
+        history: 'Pada 31 Juli 1947, pasukan pelajar muda TRIP Jawa Timur bertempur heroik menahan gempuran pasukan Belanda di kawasan Jalan Salak (kini Jalan Pahlawan TRIP) Kota Malang. Sebanyak 35 pelajar gugur sebagai kusuma bangsa.',
+        genZInsight: 'Anggota TRIP Malang adalah remaja sebaya pelajar SMA dan mahasiswa awal masa kini—bukti nyata bahwa anak muda adalah penentu arah sejarah.',
+        audioTitle: 'Kisah Pelajar Sebaya Kita di Jalan Salak',
+        duration: 46,
+        transcript: 'Sobat muda, kisah di Ruang Koleksi Dua ini dekat banget sama usia kita! Di umur tujuh belas sampai sembilan belas tahun, para anggota Tentara Republik Indonesia Pelajar atau TRIP memegang senjata mempertahankan Kota Malang. Pada 31 Juli 1947 di Jalan Salak, 35 pelajar gugur dan kini nama mereka abadi menjadi Jalan Pahlawan TRIP Malang.'
+      },
+      {
+        id: 'diorama-perjuangan',
+        code: 'MB-08',
+        title: 'Diorama Perjuangan Arek-Arek Malang & Jatim',
+        year: '1945 – 1976',
+        zone: 'Ruang Koleksi II',
+        location: 'Ruang Koleksi II',
+        defaultImg: makeHeritageSVG('MB-08', 'Diorama Perjuangan Jawa Timur', 'Rekonstruksi Visual 10 November 1945 & Keutuhan NKRI', 'star'),
+        shortDesc: 'Visualisasi tiga dimensi Pertempuran Surabaya 10 November 1945, taktik gerilya, dan operasi menjaga keutuhan NKRI.',
+        history: 'Rangkaian diorama tiga dimensi yang merekonstruksi momen krusial sejarah perjuangan di Jawa Timur mulai 1945 hingga 1976.',
+        genZInsight: 'Membantu kita melihat lanskap perjuangan secara utuh: merawat kemerdekaan setelah diraih sama pentingnya dengan merebutnya.',
+        audioTitle: 'Menjelajah Waktu Lewat Miniatur Diorama',
+        duration: 42,
+        transcript: 'Deretan diorama tiga dimensi di Ruang Koleksi Dua ini merekam momen penting perjalanan bangsa—mulai dari kobaran api Pertempuran Surabaya 10 November 1945, strategi perang gerilya, sampai misi menjaga keutuhan Nusantara tahun 1950 hingga 1976.'
+      }
+    ];
+
+    var zones = [
+      {
+        num: '01',
+        name: 'Zona Outdoor — Halaman Depan (Agneya Yasas)',
+        sub: 'Taman Alutsista & Gerbang Utama Jl. Besar Ijen • ±15 Menit',
+        desc: 'Pelataran terbuka di bagian depan museum yang menyambut pengunjung dengan kendaraan tempur berat peninggalan masa revolusi kemerdekaan.',
+        highlights: ['Tank Amtrack LVT-4', 'Meriam PSU Anti-Udara', 'Arsitektur Fasad 1968'],
+        tip: 'Datang pukul 08.00–10.00 WIB untuk pencahayaan foto fasad terbaik.'
+      },
+      {
+        num: '02',
+        name: 'Ruang Lobi & Monumen Citra Uthapana Cakra',
+        sub: 'Orientasi Nilai & Loket Tiket Tunai • ±10 Menit',
+        desc: 'Ruang transisi utama yang menampilkan relief perjuangan, panji kehormatan Kodam V/Brawijaya, serta Mobil Dinas Jenderal Sudirman N-1.',
+        highlights: ['Mobil Sudirman N-1', 'Relief Semboyan Brawijaya', 'Loket Cash Only'],
+        tip: 'Siapkan uang tunai pecahan pas Rp 10.000 dan matikan flash kamera.'
+      },
+      {
+        num: '03',
+        name: 'Ruang Koleksi I (Era Revolusi Fisik 1945–1949)',
+        sub: 'Mempertahankan Kemerdekaan • ±20 Menit',
+        desc: 'Menyimpan persenjataan laskar rakyat, bambu runcing, senjata rampasan perang, serta kisah kurir logistik Perahu Segigir.',
+        highlights: ['Bambu Runcing & Sten Gun', 'Perahu Segigir Madura', 'Dokumen Agresi Militer'],
+        tip: 'Putar Audio Pemandu sambil mengamati vitrin senjata perjuangan.'
+      },
+      {
+        num: '04',
+        name: 'Outdoor Halaman Tengah (Agni Nirbhaya)',
+        sub: 'Pelataran Refleksi Gerbong Maut • ±15 Menit',
+        desc: 'Pelataran terbuka di jantung museum tempat bersemayamnya Gerbong Maut Bondowoso GR 10152 sebagai pengingat tragedi kemanusiaan 1947.',
+        highlights: ['Gerbong Maut GR 10152', 'Taman Kontemplasi Tengah', 'Spot Foto Klasik'],
+        tip: 'Dengarkan narasi 16 jam perjalanan Bondowoso–Surabaya di depan gerbong.'
+      },
+      {
+        num: '05',
+        name: 'Ruang Koleksi II (Era 1950–1976 & Pahlawan TRIP)',
+        sub: 'Jejak Pelajar Pejuang & Diorama • ±20 Menit',
+        desc: 'Mengabadikan kisah 35 pelajar TRIP Malang yang gugur di Jalan Salak serta rangkaian diorama pertempuran besar di Jawa Timur.',
+        highlights: ['Relik Pahlawan TRIP', 'Diorama 10 November', 'Tanda Jasa & Lencana'],
+        tip: 'Selesaikan minimal 4 stempel di Paspor Digital untuk membuka Kartu Story IG!'
+      }
+    ];
+
+    var galleryItems = [
+      { id: 'gal-1', title: 'Fasad Depan & Koridor Jl. Besar Ijen', tag: 'Arsitektur 1968', defaultImg: makeHeritageSVG('GAL-01', 'Fasad Depan Jl. Besar Ijen', 'Cagar Budaya Kota Malang', 'fasad'), desc: 'Siluet klasik gedung utama Museum Brawijaya di kawasan rindang Jalan Besar Ijen.' },
+      { id: 'gal-2', title: 'Pelataran Tengah & Gerbong Maut', tag: 'Agni Nirbhaya', defaultImg: makeHeritageSVG('GAL-02', 'Halaman Tengah Agni Nirbhaya', 'Gerbong Maut GR 10152', 'gerbong'), desc: 'Suasana pelataran terbuka di tengah museum dengan artefak Gerbong Maut Bondowoso.' },
+      { id: 'gal-3', title: 'Vitrin Koleksi Era Revolusi Fisik', tag: 'Ruang Koleksi I', defaultImg: makeHeritageSVG('GAL-03', 'Ruang Koleksi I (1945–1949)', 'Mobil Sudirman & Senjata Rakyat', 'mobil'), desc: 'Tata ruang pamer yang menjaga keawetan kendaraan dinas dan senjata bersejarah.' },
+      { id: 'gal-4', title: 'Monumen & Panji Citra Uthapana Cakra', tag: 'Lobi Kehormatan', defaultImg: makeHeritageSVG('GAL-04', 'Citra Uthapana Cakra', 'Lobi Kehormatan Brawijaya', 'star'), desc: 'Sudut kontemplatif yang merangkum semangat pengabdian prajurit dan pelajar.' }
+    ];
+
+    // ==================== 3. STATE & KOMPATIBILITAS STORAGE ====================
+    var embeddedJson = { photos: {}, audios: {} };
+    try {
+      var tag = document.getElementById('curator-embedded-data');
+      if (tag && tag.textContent) {
+        var parsed = JSON.parse(tag.textContent);
+        if (parsed && parsed.photos) embeddedJson.photos = parsed.photos;
+        if (parsed && parsed.audios) embeddedJson.audios = parsed.audios;
+      }
+    } catch (e) {}
+
+    var permanentPhotos = Object.assign({}, embeddedJson.photos);
+    var permanentAudios = Object.assign({}, embeddedJson.audios);
+    var draftPhotos = {};
+    var draftAudios = {};
+    var mergedPhotos = Object.assign({}, permanentPhotos);
+    var mergedAudios = Object.assign({}, permanentAudios);
+
+    var visitedIds = [];
+    var favoriteIds = [];
+    var visitorName = '';
+    var storyTheme = 'olive';
+
+    var currentZoneFilter = 'Semua';
+    var currentSearch = '';
+    var activeZoneIdx = 0;
+    var curatorOpen = false;
+    var uploadTargetId = null;
+    var activeModalId = null;
+    var activeLightboxId = null;
+    var activePassportTab = 'paspor';
+
+    // Audio state
+    var isAudioPlaying = false;
+    var audioSec = 0;
+    var audioTimer = null;
+    var customAudioEl = null;
+    var webAudioCtx = null;
+    var recorder = null;
+    var recChunks = [];
+    var isRecording = false;
+
+    function rebuildMediaMaps() {
+      mergedPhotos = Object.assign({}, permanentPhotos, draftPhotos);
+      mergedAudios = Object.assign({}, permanentAudios, draftAudios);
+    }
+
+    function getPhotoSrc(id, fallback) {
+      return mergedPhotos[id] || fallback;
+    }
+
+    // ==================== 4. INDEXEDDB & LOCALSTORAGE (MEMUAT FOTO LAMA & BARU) ====================
+    function loadAllStoredData() {
+      try {
+        var v = JSON.parse(localStorage.getItem('mb_visited_v1') || '[]');
+        var f = JSON.parse(localStorage.getItem('mb_favorites_v1') || '[]');
+        var trailV2 = JSON.parse(localStorage.getItem('museum_brawijaya_visitor_trail_v2') || 'null');
+        if (Array.isArray(v) && v.length) visitedIds = v;
+        else if (trailV2 && Array.isArray(trailV2.visitedIds)) visitedIds = trailV2.visitedIds;
+
+        if (Array.isArray(f) && f.length) favoriteIds = f;
+        else if (trailV2 && Array.isArray(trailV2.favoriteIds)) favoriteIds = trailV2.favoriteIds;
+
+        if (trailV2 && trailV2.visitorName) visitorName = trailV2.visitorName;
+        if (trailV2 && trailV2.cardTheme) storyTheme = trailV2.cardTheme;
+      } catch (e) {}
+
+      // Baca cadangan localStorage lama/baru
+      ['mb_curator_media_v3', 'mb_curator_media_v2', 'museum_brawijaya_photos_backup_v2'].forEach(function (lsKey) {
+        try {
+          var raw = localStorage.getItem(lsKey);
+          if (!raw) return;
+          var obj = JSON.parse(raw);
+          if (obj && obj.photos) Object.assign(draftPhotos, obj.photos);
+          else if (obj && typeof obj === 'object') Object.assign(draftPhotos, obj);
+          if (obj && obj.audios) Object.assign(draftAudios, obj.audios);
+        } catch (e) {}
+      });
+
+      // Baca IndexedDB lama ('MuseumBrawijayaDB') maupun baru ('MuseumBrawijayaMediaDB_v2')
+      var readDB = function (dbName, storeName) {
+        return new Promise(function (resolve) {
+          if (!('indexedDB' in window)) return resolve();
+          var req = indexedDB.open(dbName);
+          req.onsuccess = function (e) {
+            var db = e.target.result;
+            if (!db.objectStoreNames.contains(storeName)) { db.close(); return resolve(); }
+            try {
+              var tx = db.transaction(storeName, 'readonly');
+              var st = tx.objectStore(storeName);
+              var gAll = st.getAll();
+              var gKeys = st.getAllKeys();
+              tx.oncomplete = function () {
+                var vals = gAll.result || [];
+                var keys = gKeys.result || [];
+                keys.forEach(function (k, idx) {
+                  var val = vals[idx];
+                  if (k === 'customPhotosMap' && val && typeof val === 'object') Object.assign(draftPhotos, val);
+                  else if (k === 'customAudiosMap' && val && typeof val === 'object') Object.assign(draftAudios, val);
+                  else if (typeof val === 'string' && val.indexOf('data:image') === 0) draftPhotos[k] = val;
+                  else if (typeof val === 'string' && val.indexOf('data:audio') === 0) draftAudios[k] = val;
+                });
+                db.close();
+                resolve();
+              };
+              tx.onerror = function () { db.close(); resolve(); };
+            } catch (err) { db.close(); resolve(); }
+          };
+          req.onerror = function () { resolve(); };
+        });
+      };
+
+      return Promise.all([
+        readDB('MuseumBrawijayaDB', 'media'),
+        readDB('MuseumBrawijayaMediaDB_v2', 'curatorMediaStore')
+      ]).then(function () {
+        rebuildMediaMaps();
+      });
+    }
+
+    function saveMediaPersistently() {
+      rebuildMediaMaps();
+      try {
+        var payload = JSON.stringify({ photos: mergedPhotos, audios: mergedAudios });
+        if (payload.length < 4200000) {
+          localStorage.setItem('mb_curator_media_v3', payload);
+        }
+      } catch (e) {}
+
+      if ('indexedDB' in window) {
+        try {
+          var req = indexedDB.open('MuseumBrawijayaMediaDB_v2', 1);
+          req.onupgradeneeded = function (e) {
+            var db = e.target.result;
+            if (!db.objectStoreNames.contains('curatorMediaStore')) db.createObjectStore('curatorMediaStore');
+          };
+          req.onsuccess = function (e) {
+            var db = e.target.result;
+            var tx = db.transaction('curatorMediaStore', 'readwrite');
+            var st = tx.objectStore('curatorMediaStore');
+            st.put(mergedPhotos, 'customPhotosMap');
+            st.put(mergedAudios, 'customAudiosMap');
+            tx.oncomplete = function () { db.close(); };
+          };
+        } catch (e) {}
+      }
+      updateCuratorBadge();
+    }
+
+    function saveVisitorData() {
+      try {
+        localStorage.setItem('mb_visited_v1', JSON.stringify(visitedIds));
+        localStorage.setItem('mb_favorites_v1', JSON.stringify(favoriteIds));
+        localStorage.setItem('museum_brawijaya_visitor_trail_v2', JSON.stringify({
+          visitedIds: visitedIds,
+          favoriteIds: favoriteIds,
+          visitorName: visitorName,
+          cardTheme: storyTheme
+        }));
+      } catch (e) {}
+    }
+
+    // ==================== 5. NAVIGASI & BLUR TRANSITIONS ====================
+    function navigateSection(id, ev) {
+      if (ev) ev.preventDefault();
+      toggleDrawer(false);
+      var target = document.getElementById(id);
+      var main = document.getElementById('appMain');
+      if (!target) return;
+
+      document.querySelectorAll('.nav-link').forEach(function (a) {
+        a.classList.toggle('active', a.getAttribute('data-target') === id);
+      });
+
+      if (main) main.classList.add('is-blur-out');
+      var guard = setTimeout(function () { if (main) main.classList.remove('is-blur-out'); }, 650);
+
+      setTimeout(function () {
+        var top = target.getBoundingClientRect().top + window.pageYOffset - 78;
+        window.scrollTo({ top: top, behavior: 'smooth' });
+        if (main) main.classList.remove('is-blur-out');
+        clearTimeout(guard);
+      }, 170);
+    }
+
+    function toggleDrawer(force) {
+      var d = document.getElementById('mobileDrawer');
+      if (!d) return;
+      var open = typeof force === 'boolean' ? force : !d.classList.contains('open');
+      if (open) {
+        d.classList.add('open');
+        requestAnimationFrame(function () { d.classList.add('visible'); });
+      } else {
+        d.classList.remove('visible');
+        setTimeout(function () { d.classList.remove('open'); }, 240);
+      }
+    }
+
+    function blurSwapRun(el, fn) {
+      if (!el) { fn(); return; }
+      el.classList.add('swapping');
+      var guard = setTimeout(function () { el.classList.remove('swapping'); }, 500);
+      setTimeout(function () {
+        fn();
+        requestAnimationFrame(function () {
+          el.classList.remove('swapping');
+          clearTimeout(guard);
+        });
+      }, 160);
+    }
+
+    function openModalEl(id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.classList.add('open');
+      requestAnimationFrame(function () { el.classList.add('visible'); });
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModalEl(id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove('visible');
+      setTimeout(function () {
+        el.classList.remove('open');
+        if (!document.querySelector('.modal-backdrop.open')) {
+          document.body.style.overflow = '';
+        }
+      }, 270);
+    }
+
+    // ==================== 6. RENDER HERO, KATALOG, ZONA, GALERI ====================
+    function renderHero() {
+      var fImg = document.getElementById('img-hero-fasad');
+      var hImg = document.getElementById('img-hero-halaman');
+      if (fImg) fImg.src = getPhotoSrc('hero-fasad', heroSlots['hero-fasad'].defaultImg);
+      if (hImg) hImg.src = getPhotoSrc('hero-halaman', heroSlots['hero-halaman'].defaultImg);
+    }
+
+    function setFilterZone(zone) {
+      currentZoneFilter = zone;
+      document.querySelectorAll('.filter-pill[data-zone]').forEach(function (b) {
+        b.classList.toggle('active', b.getAttribute('data-zone') === zone);
+      });
+      blurSwapRun(document.getElementById('catalogGrid'), renderCatalog);
+    }
+
+    function handleSearchInput(val) {
+      currentSearch = String(val || '').trim().toLowerCase();
+      renderCatalog();
+    }
+
+    function renderCatalog() {
+      var grid = document.getElementById('catalogGrid');
+      if (!grid) return;
+
+      var list = artifacts.filter(function (a) {
+        var okZone = currentZoneFilter === 'Semua' || a.zone === currentZoneFilter;
+        var okSearch = !currentSearch ||
+          a.title.toLowerCase().indexOf(currentSearch) !== -1 ||
+          a.code.toLowerCase().indexOf(currentSearch) !== -1 ||
+          a.shortDesc.toLowerCase().indexOf(currentSearch) !== -1;
+        return okZone && okSearch;
+      });
+
+      if (!list.length) {
+        grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:40px; background:var(--bg-card); border-radius:20px; border:1px solid var(--border-soft);">Tidak ada koleksi yang cocok dengan pencarianmu.</div>';
+        return;
+      }
+
+      grid.innerHTML = list.map(function (item) {
+        var img = getPhotoSrc(item.id, item.defaultImg);
+        var isVisited = visitedIds.indexOf(item.id) !== -1;
+        var isFav = favoriteIds.indexOf(item.id) !== -1;
+        var uploadBtn = curatorOpen
+          ? '<button type="button" class="btn-brass" style="padding:5px 10px; font-size:0.7rem;" onclick="triggerPhotoUpload(\'' + item.id + '\', event)">Ganti Foto</button>'
+          : '<span style="font-size:0.7rem; color:#fff; background:rgba(0,0,0,0.55); padding:3px 8px; border-radius:999px;">' + item.year + '</span>';
+
+        return (
+          '<article class="artifact-card ' + (isVisited ? 'visited' : '') + '">' +
+            '<div>' +
+              '<div class="card-media" onclick="openArtifactModal(\'' + item.id + '\')">' +
+                '<img src="' + img + '" alt="' + item.title + '" />' +
+                '<div class="card-badges">' +
+                  '<div style="display:flex; gap:5px; flex-wrap:wrap;">' +
+                    '<span class="badge-code">' + item.code + '</span>' +
+                    '<span class="badge-zone">' + item.zone + '</span>' +
+                  '</div>' +
+                  '<button type="button" class="fav-btn ' + (isFav ? 'active' : '') + '" onclick="toggleFavorite(\'' + item.id + '\', event)" aria-label="Favorit">' + (isFav ? '♥' : '♡') + '</button>' +
+                '</div>' +
+                (isVisited ? '<div class="visited-stamp">✓ SUDAH DILIHAT</div>' : '') +
+                '<div class="card-media-bottom">' +
+                  uploadBtn +
+                  '<button type="button" class="fav-btn" onclick="openLightbox(\'' + item.id + '\', event)" aria-label="Perbesar">⤢</button>' +
+                '</div>' +
+              '</div>' +
+              '<div class="card-body">' +
+                '<h3 class="card-title" onclick="openArtifactModal(\'' + item.id + '\')">' + item.title + '</h3>' +
+                '<p class="card-desc">' + item.shortDesc + '</p>' +
+              '</div>' +
+            '</div>' +
+            '<div class="card-footer">' +
+              '<button type="button" class="btn-card-audio" onclick="openArtifactModal(\'' + item.id + '\')">' +
+                '<svg class="icon-sm" style="color:var(--terracotta);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>' +
+                '<span>Dengar Cerita & Detail Gen Z</span>' +
+              '</button>' +
+              '<button type="button" class="btn-card-stamp ' + (isVisited ? 'visited' : '') + '" onclick="toggleVisited(\'' + item.id + '\', event)">' +
+                '<span>' + (isVisited ? '✓ Terverifikasi di Paspor' : 'Tandai Sudah Dilihat') + '</span>' +
+              '</button>' +
+            '</div>' +
+          '</article>'
+        );
+      }).join('');
+    }
+
+    function renderZones() {
+      var btns = document.getElementById('zoneButtons');
+      var detail = document.getElementById('zoneDetail');
+      if (!btns || !detail) return;
+
+      btns.innerHTML = zones.map(function (z, i) {
+        return (
+          '<button type="button" class="zone-btn ' + (i === activeZoneIdx ? 'active' : '') + '" onclick="selectZone(' + i + ')">' +
+            '<div style="display:flex; align-items:center; gap:12px;">' +
+              '<div class="zone-num">' + z.num + '</div>' +
+              '<div>' +
+                '<div style="font-family:Georgia,serif; font-weight:700; font-size:0.95rem;">' + z.name + '</div>' +
+                '<div style="font-size:0.75rem; opacity:0.78;">' + z.sub + '</div>' +
+              '</div>' +
+            '</div>' +
+            '<span>›</span>' +
+          '</button>'
+        );
+      }).join('');
+
+      var cur = zones[activeZoneIdx];
+      detail.innerHTML =
+        '<span class="section-kicker">Zona ' + cur.num + ' dari 05</span>' +
+        '<h3 style="font-size:1.45rem; color:var(--olive); margin-bottom:8px;">' + cur.name + '</h3>' +
+        '<p style="font-size:0.9rem; color:var(--muted);">' + cur.desc + '</p>' +
+        '<div class="highlight-grid">' +
+          cur.highlights.map(function (h) {
+            return '<div class="highlight-chip"><span style="color:var(--terracotta);">✦</span><span>' + h + '</span></div>';
+          }).join('') +
+        '</div>' +
+        '<div style="background:rgba(181,137,56,0.16); border:1px solid rgba(181,137,56,0.4); border-radius:14px; padding:13px; font-size:0.82rem;">' +
+          '<strong style="color:var(--olive);">Tips Kurator:</strong> ' + cur.tip +
+        '</div>';
+    }
+
+    function selectZone(idx) {
+      if (idx === activeZoneIdx) return;
+      activeZoneIdx = idx;
+      blurSwapRun(document.getElementById('zoneDetail'), renderZones);
+    }
+
+    function renderGallery() {
+      var grid = document.getElementById('galleryGrid');
+      if (!grid) return;
+      grid.innerHTML = galleryItems.map(function (g) {
+        var img = getPhotoSrc(g.id, g.defaultImg);
+        return (
+          '<div class="gallery-card" onclick="openLightbox(\'' + g.id + '\')">' +
+            '<img src="' + img + '" alt="' + g.title + '" />' +
+            '<div class="photo-overlay">' +
+              (curatorOpen ? '<button type="button" class="btn-brass" style="margin-bottom:8px; padding:5px 10px; font-size:0.7rem; align-self:flex-start;" onclick="triggerPhotoUpload(\'' + g.id + '\', event)">Ganti Foto Galeri</button>' : '') +
+              '<span class="photo-tag">' + g.tag + '</span>' +
+              '<div class="photo-caption">' + g.title + '</div>' +
+              '<p style="font-size:0.74rem; color:rgba(255,255,255,0.8); margin-top:3px;">' + g.desc + '</p>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join('');
+    }
+
+    // ==================== 7. MODAL DETAIL KOLEKSI & AUDIO PEMANDU ====================
+    function openArtifactModal(id) {
+      var item = artifacts.find(function (a) { return a.id === id; });
+      if (!item) return;
+      stopAudio();
+      activeModalId = id;
+      audioSec = 0;
+
+      document.getElementById('mCode').textContent = item.code;
+      document.getElementById('mZone').textContent = item.zone;
+      document.getElementById('mYear').textContent = item.year;
+      document.getElementById('mImg').src = getPhotoSrc(item.id, item.defaultImg);
+      document.getElementById('mTitle').textContent = item.title;
+      document.getElementById('mLoc').textContent = 'Lokasi: ' + item.location;
+      document.getElementById('mAudioTitle').textContent = item.audioTitle;
+      document.getElementById('audioCur').textContent = '00:00';
+      document.getElementById('audioTot').textContent = fmtTime(item.duration);
+      document.getElementById('audioBar').style.width = '0%';
+      document.getElementById('mTranscript').textContent = '“' + item.transcript + '”';
+      document.getElementById('mHistory').textContent = item.history;
+      document.getElementById('mGenZ').textContent = item.genZInsight;
+
+      var curatorAudioBox = document.getElementById('mCuratorAudioBtns');
+      if (curatorAudioBox) curatorAudioBox.style.display = curatorOpen ? 'flex' : 'none';
+
+      syncModalButtons(id);
+      openModalEl('artifactModal');
+    }
+
+    function syncModalButtons(id) {
+      var isVisited = visitedIds.indexOf(id) !== -1;
+      var isFav = favoriteIds.indexOf(id) !== -1;
+      var vBtn = document.getElementById('mVisitBtn');
+      var fBtn = document.getElementById('mFavBtn');
+      if (vBtn) {
+        vBtn.className = 'btn-card-stamp ' + (isVisited ? 'visited' : '');
+        vBtn.style.width = 'auto';
+        vBtn.style.padding = '9px 15px';
+        vBtn.textContent = isVisited ? '✓ Terverifikasi di Paspor' : 'Tandai Sudah Dilihat';
+        vBtn.onclick = function () { toggleVisited(id); };
+      }
+      if (fBtn) {
+        fBtn.className = 'fav-btn ' + (isFav ? 'active' : '');
+        fBtn.textContent = isFav ? '♥' : '♡';
+        fBtn.onclick = function () { toggleFavorite(id); };
+      }
+    }
+
+    function closeArtifactModal() {
+      stopAudio();
+      activeModalId = null;
+      closeModalEl('artifactModal');
+    }
+
+    function openFeaturedAudio() {
+      openArtifactModal('gerbong-maut');
+      setTimeout(startAudio, 320);
+    }
+
+    function unlockAudioHardware() {
+      try {
+        var Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        if (!webAudioCtx) webAudioCtx = new Ctx();
+        if (webAudioCtx.state === 'suspended') webAudioCtx.resume();
+        var osc = webAudioCtx.createOscillator();
+        var gain = webAudioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(523.25, webAudioCtx.currentTime);
+        gain.gain.setValueAtTime(0.035, webAudioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, webAudioCtx.currentTime + 0.22);
+        osc.connect(gain);
+        gain.connect(webAudioCtx.destination);
+        osc.start();
+        osc.stop(webAudioCtx.currentTime + 0.23);
+      } catch (e) {}
+    }
+
+    function toggleAudio() {
+      if (isAudioPlaying) stopAudio();
+      else startAudio();
+    }
+
+    function startAudio() {
+      var item = artifacts.find(function (a) { return a.id === activeModalId; });
+      if (!item) return;
+      isAudioPlaying = true;
+      document.getElementById('playSvg').innerHTML = '<rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect>';
+      unlockAudioHardware();
+
+      if (mergedAudios[item.id]) {
+        if (customAudioEl) customAudioEl.pause();
+        customAudioEl = new Audio(mergedAudios[item.id]);
+        customAudioEl.ontimeupdate = function () {
+          if (!customAudioEl || !isFinite(customAudioEl.duration)) return;
+          document.getElementById('audioBar').style.width = ((customAudioEl.currentTime / customAudioEl.duration) * 100) + '%';
+          document.getElementById('audioCur').textContent = fmtTime(Math.floor(customAudioEl.currentTime));
+        };
+        customAudioEl.onended = stopAudio;
+        customAudioEl.play().catch(stopAudio);
+        return;
+      }
+
+      if ('speechSynthesis' in window) {
+        try {
+          window.speechSynthesis.cancel();
+          var utt = new SpeechSynthesisUtterance(item.transcript);
+          utt.lang = 'id-ID';
+          utt.rate = 0.98;
+          utt.pitch = 1.02;
+          utt.onend = function () { if (isAudioPlaying) stopAudio(); };
+          window.speechSynthesis.speak(utt);
+        } catch (e) {}
+      }
+
+      clearInterval(audioTimer);
+      audioTimer = setInterval(function () {
+        audioSec += 1;
+        if (audioSec >= item.duration) { stopAudio(); return; }
+        document.getElementById('audioBar').style.width = ((audioSec / item.duration) * 100) + '%';
+        document.getElementById('audioCur').textContent = fmtTime(audioSec);
+      }, 1000);
+    }
+
+    function stopAudio() {
+      isAudioPlaying = false;
+      clearInterval(audioTimer);
+      if (customAudioEl) { customAudioEl.pause(); customAudioEl.currentTime = 0; }
+      if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+      var svg = document.getElementById('playSvg');
+      if (svg) svg.innerHTML = '<polygon points="6 4 20 12 6 20 6 4"></polygon>';
+      audioSec = 0;
+      var bar = document.getElementById('audioBar');
+      var cur = document.getElementById('audioCur');
+      if (bar) bar.style.width = '0%';
+      if (cur) cur.textContent = '00:00';
+    }
+
+    function seekAudio(ev) {
+      var item = artifacts.find(function (a) { return a.id === activeModalId; });
+      if (!item) return;
+      var rect = ev.currentTarget.getBoundingClientRect();
+      var ratio = Math.max(0, Math.min(1, (ev.clientX - rect.left) / rect.width));
+      audioSec = Math.floor(ratio * item.duration);
+      document.getElementById('audioBar').style.width = (ratio * 100) + '%';
+      document.getElementById('audioCur').textContent = fmtTime(audioSec);
+    }
+
+    function fmtTime(s) {
+      return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+    }
+
+    // ==================== 8. JEJAK KUNJUNGAN & KARTU STORY IG ====================
+    function getRank(n) {
+      if (n >= 8) return 'Duta Sejarah Citra Uthapana Cakra';
+      if (n >= 6) return 'Kurator Muda Brawijaya';
+      if (n >= 3) return 'Penjelajah Sejarah';
+      return 'Pengunjung Pemula';
+    }
+
+    function toggleVisited(id, ev) {
+      if (ev) ev.stopPropagation();
+      var idx = visitedIds.indexOf(id);
+      if (idx === -1) {
+        visitedIds.push(id);
+        showToast('Stempel ditambahkan (' + visitedIds.length + '/8)!');
+      } else {
+        visitedIds.splice(idx, 1);
+        showToast('Stempel kunjungan dihapus.');
+      }
+      saveVisitorData();
+      updateProgressUI();
+      renderCatalog();
+      if (activeModalId === id) syncModalButtons(id);
+      if (document.getElementById('passportModal').classList.contains('open')) renderPassportBody();
+    }
+
+    function toggleFavorite(id, ev) {
+      if (ev) ev.stopPropagation();
+      var idx = favoriteIds.indexOf(id);
+      if (idx === -1) {
+        favoriteIds.push(id);
+        showToast('Disimpan ke Koleksi Favoritku!');
+      } else {
+        favoriteIds.splice(idx, 1);
+        showToast('Dihapus dari Favoritku.');
+      }
+      saveVisitorData();
+      renderCatalog();
+      if (activeModalId === id) syncModalButtons(id);
+      if (document.getElementById('passportModal').classList.contains('open')) renderPassportBody();
+    }
+
+    function updateProgressUI() {
+      var n = visitedIds.length;
+      var txt = n + '/8';
+      ['navProgress', 'drawerProgress', 'pillCount'].forEach(function (elId) {
+        var el = document.getElementById(elId);
+        if (el) el.textContent = txt;
+      });
+      var pr = document.getElementById('pillRank');
+      if (pr) pr.textContent = getRank(n);
+    }
+
+    function openPassport(tab) {
+      activePassportTab = tab || 'paspor';
+      openModalEl('passportModal');
+      switchPassportTab(activePassportTab);
+    }
+
+    function closePassport() {
+      closeModalEl('passportModal');
+    }
+
+    function switchPassportTab(tab) {
+      activePassportTab = tab;
+      ['paspor', 'favorit', 'story'].forEach(function (t) {
+        var b = document.getElementById('tab-' + t);
+        if (b) b.classList.toggle('active', t === tab);
+      });
+      blurSwapRun(document.getElementById('passportBody'), renderPassportBody);
+    }
+
+    function renderPassportBody() {
+      var body = document.getElementById('passportBody');
+      if (!body) return;
+      var n = visitedIds.length;
+      document.getElementById('pRankTitle').textContent = getRank(n);
+      document.getElementById('pCountText').textContent = n + ' / 8';
+      document.getElementById('pProgressBar').style.width = Math.round((n / 8) * 100) + '%';
+
+      if (activePassportTab === 'paspor') {
+        body.innerHTML =
+          '<p style="font-size:0.82rem; color:var(--muted); margin-bottom:14px;">Klik kartu stempel di bawah untuk menandai koleksi yang sudah kamu temukan di ruang pamer.</p>' +
+          '<div class="stamps-grid">' +
+            artifacts.map(function (a) {
+              var ok = visitedIds.indexOf(a.id) !== -1;
+              return (
+                '<div class="stamp-card ' + (ok ? 'stamped' : '') + '" onclick="toggleVisited(\'' + a.id + '\')">' +
+                  '<div>' +
+                    '<div style="font-size:0.68rem; font-weight:800; color:' + (ok ? 'var(--brass-light)' : 'var(--terracotta)') + ';">' + a.code + ' • ' + a.zone + '</div>' +
+                    '<div style="font-family:Georgia,serif; font-weight:700; font-size:0.92rem;">' + a.title + '</div>' +
+                  '</div>' +
+                  '<div style="font-size:0.7rem; font-weight:800; padding:4px 8px; border-radius:8px; border:1px solid currentColor;">' + (ok ? '✓ SAH' : 'BELUM') + '</div>' +
+                '</div>'
+              );
+            }).join('') +
+          '</div>';
+      } else if (activePassportTab === 'favorit') {
+        var favs = artifacts.filter(function (a) { return favoriteIds.indexOf(a.id) !== -1; });
+        if (!favs.length) {
+          body.innerHTML = '<div style="text-align:center; padding:32px; color:var(--muted);">Belum ada koleksi favorit. Tekan ikon hati (♡) pada kartu katalog untuk menyimpannya di sini.</div>';
+          return;
+        }
+        body.innerHTML = '<div class="stamps-grid">' + favs.map(function (a) {
+          return (
+            '<div class="stamp-card" style="border-style:solid;" onclick="closePassport(); openArtifactModal(\'' + a.id + '\')">' +
+              '<div>' +
+                '<div style="font-size:0.7rem; font-weight:800; color:var(--terracotta);">' + a.zone + '</div>' +
+                '<div style="font-family:Georgia,serif; font-weight:700; color:var(--olive);">' + a.title + '</div>' +
+              '</div>' +
+              '<span style="font-size:0.75rem; font-weight:700; color:var(--olive);">Buka ›</span>' +
+            '</div>'
+          );
+        }).join('') + '</div>';
+      } else {
+        if (n < 4) {
+          body.innerHTML =
+            '<div style="text-align:center; padding:34px; background:var(--bg-ivory); border-radius:20px; border:1px solid var(--border-soft);">' +
+              '<h4 style="font-size:1.15rem; color:var(--olive); margin-bottom:8px;">Kartu Story Instagram Terkunci</h4>' +
+              '<p style="font-size:0.86rem; color:var(--muted); margin-bottom:16px;">Tandai minimal <strong>4 dari 8 koleksi</strong> (kurang ' + (4 - n) + ' lagi) untuk membuka Kartu Story Instagram resmi!</p>' +
+              '<button type="button" class="btn-primary" onclick="switchPassportTab(\'paspor\')">Kumpulkan Stempel Sekarang</button>' +
+            '</div>';
+          return;
+        }
+        body.innerHTML =
+          '<div class="story-grid">' +
+            '<div>' +
+              '<label class="gh-label" style="color:var(--olive);" for="vNameInp">Nama Lengkap / Panggilanmu</label>' +
+              '<input id="vNameInp" class="search-input" style="max-width:100%; padding-left:14px; margin-bottom:14px;" value="' + escXml(visitorName) + '" placeholder="Contoh: Nabila Putri" oninput="visitorName=this.value; saveVisitorData(); drawStoryCanvas();" />' +
+              '<div style="display:flex; gap:8px; margin-bottom:16px;">' +
+                '<button type="button" class="filter-pill ' + (storyTheme === 'olive' ? 'active' : '') + '" onclick="storyTheme=\'olive\'; saveVisitorData(); switchPassportTab(\'story\');">Tema Olive Heritage</button>' +
+                '<button type="button" class="filter-pill ' + (storyTheme === 'ivory' ? 'active' : '') + '" onclick="storyTheme=\'ivory\'; saveVisitorData(); switchPassportTab(\'story\');">Tema Ivory Editorial</button>' +
+              '</div>' +
+              '<button type="button" class="btn-primary" style="width:100%; justify-content:center;" onclick="downloadStoryPNG()">Unduh Kartu Story Instagram (PNG)</button>' +
+            '</div>' +
+            '<div style="display:flex; justify-content:center;">' +
+              '<canvas id="storyCanvas" width="540" height="960" style="width:240px; border-radius:20px; border:3px solid var(--olive); box-shadow:var(--shadow-lg);"></canvas>' +
+            '</div>' +
+          '</div>';
+        drawStoryCanvas();
+      }
+    }
+
+    function drawStoryCanvas() {
+      var c = document.getElementById('storyCanvas');
+      if (!c) return;
+      var ctx = c.getContext('2d');
+      var olive = storyTheme === 'olive';
+      ctx.fillStyle = olive ? '#2E3B2B' : '#F7F4EB';
+      ctx.fillRect(0, 0, 540, 960);
+      ctx.strokeStyle = olive ? '#D6AE60' : '#2E3B2B';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(26, 26, 488, 908);
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = olive ? '#D6AE60' : '#A64B2A';
+      ctx.font = 'bold 14px sans-serif';
+      ctx.fillText('PASPOR EKSPLORASI DIGITAL', 270, 90);
+
+      ctx.fillStyle = olive ? '#F7F4EB' : '#1F241D';
+      ctx.font = 'bold 32px Georgia, serif';
+      ctx.fillText('Museum Brawijaya', 270, 134);
+
+      ctx.font = 'bold 13px sans-serif';
+      ctx.fillStyle = olive ? '#D6AE60' : '#A64B2A';
+      ctx.fillText('JL. BESAR IJEN NO. 25A • KOTA MALANG', 270, 162);
+
+      ctx.fillStyle = olive ? '#F7F4EB' : '#1F241D';
+      ctx.font = 'bold 26px Georgia, serif';
+      ctx.fillText((visitorName || '').trim() || 'Penjelajah Muda Nusantara', 270, 250);
+
+      ctx.fillStyle = olive ? '#D6AE60' : '#A64B2A';
+      ctx.font = 'bold 18px Georgia, serif';
+      ctx.fillText(getRank(visitedIds.length), 270, 310);
+      ctx.font = 'bold 14px sans-serif';
+      ctx.fillText(visitedIds.length + ' / 8 Artefak Terverifikasi', 270, 340);
+
+      ctx.textAlign = 'left';
+      var list = artifacts.filter(function (a) { return visitedIds.indexOf(a.id) !== -1; });
+      list.forEach(function (a, i) {
+        ctx.fillStyle = olive ? '#F7F4EB' : '#1F241D';
+        ctx.font = '600 15px sans-serif';
+        ctx.fillText('✓ ' + a.title.slice(0, 34), 68, 415 + i * 42);
+      });
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = olive ? '#D6AE60' : '#A64B2A';
+      ctx.font = 'italic 15px Georgia, serif';
+      ctx.fillText('“Citra Uthapana Cakra” • #MuseumBrawijaya', 270, 895);
+    }
+
+    function downloadStoryPNG() {
+      drawStoryCanvas();
+      var c = document.getElementById('storyCanvas');
+      if (!c) return;
+      var a = document.createElement('a');
+      a.download = 'paspor-museum-brawijaya.png';
+      a.href = c.toDataURL('image/png');
+      a.click();
+      showToast('Kartu Story Instagram (PNG) berhasil diunduh!');
+    }
+
+    // ==================== 9. LIGHTBOX ====================
+    function openLightbox(id, ev) {
+      if (ev) ev.stopPropagation();
+      var title = '', desc = '', img = '';
+      if (heroSlots[id]) {
+        title = heroSlots[id].title;
+        desc = heroSlots[id].desc;
+        img = getPhotoSrc(id, heroSlots[id].defaultImg);
+      } else {
+        var art = artifacts.find(function (a) { return a.id === id; });
+        if (art) {
+          title = art.title;
+          desc = art.shortDesc;
+          img = getPhotoSrc(art.id, art.defaultImg);
+        } else {
+          var gal = galleryItems.find(function (g) { return g.id === id; });
+          if (gal) {
+            title = gal.title;
+            desc = gal.desc;
+            img = getPhotoSrc(gal.id, gal.defaultImg);
+          }
+        }
+      }
+      if (!title) return;
+      document.getElementById('lbTitle').textContent = title;
+      document.getElementById('lbDesc').textContent = desc;
+      document.getElementById('lbImg').src = img;
+      openModalEl('lightboxModal');
+    }
+
+    function closeLightbox() {
+      closeModalEl('lightboxModal');
+    }
+
+    // ==================== 10. MODE KURATOR: UNGGAH FOTO/AUDIO + GITHUB PERMANENT SAVE ====================
+    function toggleCurator() {
+      curatorOpen = !curatorOpen;
+      document.getElementById('curatorPanel').classList.toggle('open', curatorOpen);
+      var btn = document.getElementById('curatorToggleBtn');
+      btn.classList.toggle('active', curatorOpen);
+      document.getElementById('curatorToggleText').textContent = curatorOpen ? 'Kurator Aktif' : 'Mode Kurator';
+
+      document.querySelectorAll('.curator-upload-btn').forEach(function (b) {
+        b.style.display = curatorOpen ? 'inline-flex' : 'none';
+      });
+      renderCatalog();
+      renderGallery();
+      if (activeModalId) {
+        var box = document.getElementById('mCuratorAudioBtns');
+        if (box) box.style.display = curatorOpen ? 'flex' : 'none';
+      }
+      updateCuratorBadge();
+    }
+
+    function updateCuratorBadge() {
+      var b = document.getElementById('curatorStatsBadge');
+      if (b) {
+        b.textContent = Object.keys(mergedPhotos).length + ' foto • ' + Object.keys(mergedAudios).length + ' audio tersimpan';
+      }
+    }
+
+    function triggerPhotoUpload(id, ev) {
+      if (ev) ev.stopPropagation();
+      uploadTargetId = id;
+      var inp = document.getElementById('photoFileInput');
+      inp.value = '';
+      inp.click();
+    }
+
+    document.getElementById('photoFileInput').addEventListener('change', function (e) {
+      var file = e.target.files[0];
+      if (!file || !uploadTargetId) return;
+      showToast('Mengompresi & menyimpan foto...');
+      var reader = new FileReader();
+      reader.onload = function (ev) {
+        var img = new Image();
+        img.onload = function () {
+          var maxW = 900;
+          var w = img.width, h = img.height;
+          if (w > maxW) { h = Math.round((h * maxW) / w); w = maxW; }
+          var canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          draftPhotos[uploadTargetId] = canvas.toDataURL('image/jpeg', 0.78);
+          saveMediaPersistently();
+          renderHero();
+          renderCatalog();
+          renderGallery();
+          if (activeModalId === uploadTargetId) {
+            document.getElementById('mImg').src = draftPhotos[uploadTargetId];
+          }
+          showToast('Foto tersimpan! Klik "Simpan Permanen ke GitHub" atau "Unduh index.html Permanen".');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function triggerAudioUpload() {
+      if (!activeModalId) return;
+      var inp = document.getElementById('audioFileInput');
+      inp.value = '';
+      inp.click();
+    }
+
+    document.getElementById('audioFileInput').addEventListener('change', function (e) {
+      var file = e.target.files[0];
+      if (!file || !activeModalId) return;
+      var reader = new FileReader();
+      reader.onload = function (ev) {
+        draftAudios[activeModalId] = ev.target.result;
+        saveMediaPersistently();
+        stopAudio();
+        showToast('Audio narasi tersimpan!');
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function toggleMicRecord() {
+      if (!activeModalId) return;
+      if (isRecording && recorder) { recorder.stop(); return; }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showToast('Perangkat tidak mendukung rekam mic langsung.');
+        return;
+      }
+      navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+        recChunks = [];
+        recorder = new MediaRecorder(stream);
+        isRecording = true;
+        document.getElementById('micBtn').textContent = 'Stop Rekam...';
+        recorder.ondataavailable = function (ev) { if (ev.data.size > 0) recChunks.push(ev.data); };
+        recorder.onstop = function () {
+          isRecording = false;
+          stream.getTracks().forEach(function (t) { t.stop(); });
+          document.getElementById('micBtn').textContent = 'Rekam Mic HP';
+          var reader = new FileReader();
+          reader.onload = function (ev) {
+            draftAudios[activeModalId] = ev.target.result;
+            saveMediaPersistently();
+            stopAudio();
+            showToast('Rekaman suara HP tersimpan!');
+          };
+          reader.readAsDataURL(new Blob(recChunks, { type: 'audio/webm' }));
+        };
+        recorder.start();
+      }).catch(function () { showToast('Izin mikrofon tidak tersedia.'); });
+    }
+
+    function resetLocalDrafts() {
+      draftPhotos = {};
+      draftAudios = {};
+      saveMediaPersistently();
+      renderHero();
+      renderCatalog();
+      renderGallery();
+      showToast('Draft lokal direset ke versi permanen.');
+    }
+
+    function buildCleanStandaloneHTML() {
+      rebuildMediaMaps();
+      var clone = document.documentElement.cloneNode(true);
+      var cp = clone.querySelector('#curatorPanel');
+      if (cp) cp.classList.remove('open');
+      var cBtn = clone.querySelector('#curatorToggleBtn');
+      if (cBtn) cBtn.classList.remove('active');
+      var cTxt = clone.querySelector('#curatorToggleText');
+      if (cTxt) cTxt.textContent = 'Mode Kurator';
+      clone.querySelectorAll('.curator-upload-btn').forEach(function (b) { b.style.display = 'none'; });
+      ['ghRepo', 'ghToken'].forEach(function (id) {
+        var inp = clone.querySelector('#' + id);
+        if (inp) inp.setAttribute('value', '');
+      });
+      ['artifactModal', 'passportModal', 'lightboxModal'].forEach(function (id) {
+        var m = clone.querySelector('#' + id);
+        if (m) m.classList.remove('open', 'visible');
+      });
+      var dataTag = clone.querySelector('#curator-embedded-data');
+      if (dataTag) {
+        dataTag.textContent = JSON.stringify({ photos: mergedPhotos, audios: mergedAudios }).replace(/</g, '\\u003c');
+      }
+      return '<!DOCTYPE html>\n' + clone.outerHTML;
+    }
+
+    function downloadPermanentHTML() {
+      var html = buildCleanStandaloneHTML();
+      permanentPhotos = Object.assign({}, mergedPhotos);
+      permanentAudios = Object.assign({}, mergedAudios);
+      draftPhotos = {};
+      draftAudios = {};
+      saveMediaPersistently();
+
+      var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'index.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+      showToast('File index.html permanen berhasil diunduh!');
+    }
+
+    function pushToGitHubPermanent() {
+      var repo = (document.getElementById('ghRepo').value || '').trim();
+      var branch = (document.getElementById('ghBranch').value || 'main').trim();
+      var path = (document.getElementById('ghPath').value || 'index.html').trim().replace(/^\/+/, '');
+      var token = (document.getElementById('ghToken').value || '').trim();
+      var msgEl = document.getElementById('ghStatusMsg');
+      var btn = document.getElementById('ghSaveBtn');
+      var lbl = document.getElementById('ghSaveLabel');
+
+      try { localStorage.setItem('mb_gh_cfg', JSON.stringify({ repo: repo, branch: branch, path: path, token: token })); } catch (e) {}
+
+      var showGhMsg = function (txt) {
+        msgEl.style.display = 'block';
+        msgEl.textContent = txt;
+      };
+
+      if (!repo || repo.indexOf('/') === -1) {
+        showGhMsg('Isi Username/Nama Repo GitHub terlebih dahulu (contoh: nama/katalog-museum-brawijaya).');
+        return;
+      }
+      if (!token) {
+        showGhMsg('Masukkan GitHub Personal Access Token agar perubahan bisa disimpan permanen ke GitHub.');
+        return;
+      }
+
+      var apiUrl = 'https://api.github.com/repos/' + repo + '/contents/' + path;
+      btn.disabled = true;
+      lbl.textContent = 'Menyimpan ke GitHub...';
+      showGhMsg('Menghubungkan ke repository ' + repo + '...');
+
+      fetch(apiUrl + '?ref=' + encodeURIComponent(branch), {
+        headers: { 'Authorization': 'Bearer ' + token, 'Accept': 'application/vnd.github+json' }
+      })
+        .then(function (r) {
+          if (r.status === 404) return { sha: null };
+          if (!r.ok) throw new Error('Gagal membaca repo (HTTP ' + r.status + ')');
+          return r.json();
+        })
+        .then(function (info) {
+          var htmlStr = buildCleanStandaloneHTML();
+          var bytes = new TextEncoder().encode(htmlStr);
+          var bin = '';
+          for (var i = 0; i < bytes.length; i += 0x8000) {
+            bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+          }
+          var payload = {
+            message: 'Update foto & katalog Museum Brawijaya melalui Mode Kurator',
+            content: btoa(bin),
+            branch: branch
+          };
+          if (info && info.sha) payload.sha = info.sha;
+
+          return fetch(apiUrl, {
+            method: 'PUT',
+            headers: {
+              'Authorization': 'Bearer ' + token,
+              'Accept': 'application/vnd.github+json',
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(payload)
+          });
+        })
+        .then(function (r) {
+          if (!r.ok) throw new Error('Gagal commit ke GitHub (HTTP ' + r.status + ')');
+          return r.json();
+        })
+        .then(function () {
+          permanentPhotos = Object.assign({}, mergedPhotos);
+          permanentAudios = Object.assign({}, mergedAudios);
+          draftPhotos = {};
+          draftAudios = {};
+          saveMediaPersistently();
+          showGhMsg('✓ Berhasil tersimpan permanen di GitHub! Vercel akan memperbarui website dalam ±15 detik.');
+          showToast('Berhasil di-push permanen ke GitHub!');
+        })
+        .catch(function (err) {
+          showGhMsg('Gagal: ' + err.message);
+          showToast('Gagal push ke GitHub.');
+        })
+        .finally(function () {
+          btn.disabled = false;
+          lbl.textContent = 'Simpan Permanen ke GitHub';
+        });
+    }
+
+    var toastTimer = null;
+    function showToast(text) {
+      var box = document.getElementById('toastBox');
+      document.getElementById('toastText').textContent = text;
+      box.classList.add('open');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { box.classList.remove('open'); }, 3000);
+    }
+
+    // ==================== 11. INITIALIZE ====================
+    window.addEventListener('DOMContentLoaded', function () {
+      try {
+        var ghCfg = JSON.parse(localStorage.getItem('mb_gh_cfg') || 'null');
+        if (ghCfg) {
+          if (ghCfg.repo) document.getElementById('ghRepo').value = ghCfg.repo;
+          if (ghCfg.branch) document.getElementById('ghBranch').value = ghCfg.branch;
+          if (ghCfg.path) document.getElementById('ghPath').value = ghCfg.path;
+          if (ghCfg.token) document.getElementById('ghToken').value = ghCfg.token;
+        }
+      } catch (e) {}
+
+      renderHero();
+      renderCatalog();
+      renderZones();
+      renderGallery();
+      updateProgressUI();
+      updateCuratorBadge();
+
+      loadAllStoredData().then(function () {
+        renderHero();
+        renderCatalog();
+        renderGallery();
+        updateProgressUI();
+        updateCuratorBadge();
+      });
+    });
+  </script>
+</body>
+</html>
