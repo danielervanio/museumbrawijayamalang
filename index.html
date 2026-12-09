@@ -881,7 +881,14 @@
               </div>
             </div>
 
-            <div class="flex items-center gap-2 self-end sm:self-center">
+            <div class="flex flex-wrap items-center gap-2 self-end sm:self-center">
+              <label class="flex items-center gap-1.5 bg-ivory/90 border border-olive/15 rounded-xl px-2.5 py-1.5">
+                <i data-lucide="languages" class="w-3.5 h-3.5 text-olive shrink-0"></i>
+                <select id="audioLanguageSelect" onchange="handleAudioLanguageChange(this.value)" aria-label="Pilih bahasa audio" class="bg-transparent text-[11px] font-semibold text-olive focus:outline-none">
+                  <option value="id">Bahasa Indonesia</option>
+                  <option value="en">English</option>
+                </select>
+              </label>
               <div id="voiceSelectorContainer" class="flex items-center gap-1.5 bg-ivory/90 border border-olive/15 rounded-xl px-2.5 py-1.5">
                 <i data-lucide="mic" class="w-3.5 h-3.5 text-olive shrink-0"></i>
                 <select id="voiceSelect" onchange="handleVoiceChange(this.value)" aria-label="Pilih Suara Pemandu" class="bg-transparent text-[11px] font-semibold text-olive focus:outline-none max-w-[145px] sm:max-w-[175px] truncate">
@@ -2915,7 +2922,9 @@
       document.getElementById('audioCurrentTime').textContent = '00:00';
       document.getElementById('audioTotalTime').textContent = formatSeconds(item.audioDuration);
       document.getElementById('audioProgressBar').style.width = '0%';
-      document.getElementById('audioTranscript').textContent = '“' + item.transcript + '”';
+      var languageSelect = document.getElementById('audioLanguageSelect');
+      if (languageSelect) languageSelect.value = audioLanguage;
+      updateAudioTranscriptDisplay();
 
       document.getElementById('modalHistoryText').textContent = item.history;
       document.getElementById('modalRelevanceText').textContent = item.whyItMatters;
@@ -2952,49 +2961,84 @@
       setTimeout(function () { startAudioPlayback(); }, 340);
     }
 
-    // ==================== ENGINE SUARA PEMANDU INTERAKTIF & NATURAL ====================
+    // ==================== ENGINE SUARA PEMANDU MULTIBAHASA ====================
+    var audioLanguage = 'id';
+    var availableLanguageVoices = [];
+
+    var englishNarrations = {
+      'gerbong-maut': 'Hello, history explorers. Take a moment to look at this old railway carriage. It may look like an ordinary freight wagon, but on November 23, 1947, one hundred Indonesian freedom fighters were forced into a sealed carriage like this. Imagine the heat during the sixteen-hour journey from Bondowoso to Surabaya, with no proper ventilation and no water. Forty-six of them lost their lives. As you stand here, let us remember their courage and the sacrifice made for Indonesia’s independence.',
+      'mobil-sudirman': 'Hello, everyone. Take a look at this classic sedan with the N-1 number plate. This was the official vehicle used by General Sudirman, the Commander-in-Chief of the Indonesian armed forces, during the early years of independence. But when the Dutch launched their military offensive in 1948, Sudirman chose to leave the comfort of this car. Despite suffering from a serious lung illness, he continued the guerrilla campaign, travelling on foot and by stretcher alongside his troops. His story reminds us that true leadership means standing with the people, especially in difficult times.',
+      'tank-amtrack': 'Welcome to the front courtyard of Museum Brawijaya. The large armoured vehicle in front of you is the LVT-4 Amtrack, an amphibious vehicle designed to travel both on land and across water. It was originally used by Allied forces and later operated by Indonesian fighters. From the Battle of Surabaya in 1945 to later military operations, this vehicle became part of the story of Indonesia’s struggle to defend its sovereignty.',
+      'meriam-psu': 'Look at the cannon pointing towards the sky. This is an anti-aircraft gun, known in Indonesia as the Meriam Penangkis Serangan Udara, or PSU. During the Dutch military offensives, artillery crews worked to defend cities such as Malang and Surabaya from aerial attacks. This collection tells us about their courage and the determination to protect the people and the region.',
+      'perahu-segigir': 'Beside the Death Carriage, you can see a traditional wooden boat known as the Segigir Boat. Its simple appearance helped it blend in with ordinary fishing boats. During the Dutch naval blockade of the Madura Strait, local fishermen and freedom fighters used boats like this to carry medicine, supplies, and secret messages under the cover of darkness. It is a reminder that the struggle for independence was supported not only by soldiers, but also by ordinary people.',
+      'bambu-runcing': 'As you enter Exhibition Room One, notice the contrast between the simple sharpened bamboo spears and the more advanced weapons displayed nearby, including the Bren and Sten guns. In the early days of the revolution, many Indonesians fought with limited equipment and locally made weapons. Over time, weapons captured from opposing forces were put to use. This collection shows how courage, creativity, and determination helped people face enormous challenges.',
+      'pahlawan-trip': 'The story in Exhibition Room Two is especially close to the younger generation. During the Indonesian struggle for independence, members of the Student Army of the Republic of Indonesia, known as TRIP, took part in defending Malang. On July 31, 1947, thirty-five student fighters lost their lives in the fighting around Jalan Salak, now known as Jalan Pahlawan TRIP. Their story reminds us that young people have always played an important role in shaping the nation’s history.',
+      'diorama-pertempuran': 'If you enjoy miniature displays, take a closer look at the dioramas in Exhibition Room Two. These detailed scenes illustrate important moments in Indonesia’s history, from the Battle of Surabaya on November 10, 1945, to guerrilla warfare during the Dutch military offensives and later operations to preserve the unity of the Republic. Through these displays, we are reminded that gaining independence was only the beginning; protecting it required lasting courage and unity.'
+    };
+
+    function getCurrentAudioTranscript() {
+      if (!currentAudioItem) return '';
+      return audioLanguage === 'en'
+        ? (englishNarrations[currentAudioItem.id] || currentAudioItem.transcript)
+        : currentAudioItem.transcript;
+    }
+
+    function updateAudioTranscriptDisplay() {
+      var transcriptEl = document.getElementById('audioTranscript');
+      if (transcriptEl) transcriptEl.textContent = '“' + getCurrentAudioTranscript() + '”';
+    }
+
+    function handleAudioLanguageChange(language) {
+      audioLanguage = language === 'en' ? 'en' : 'id';
+      selectedVoiceURI = '';
+      if (isPlaying) {
+        stopAudioPlayback();
+        updateAudioTranscriptDisplay();
+        startAudioPlayback();
+      } else {
+        updateAudioTranscriptDisplay();
+      }
+      initNaturalSpeechVoices();
+    }
+
     function initNaturalSpeechVoices() {
       if (!('speechSynthesis' in window)) return;
 
       var populateVoices = function () {
         var allVoices = window.speechSynthesis.getVoices() || [];
-        var idVoices = allVoices.filter(function (v) {
-          return v.lang && (v.lang.toLowerCase().indexOf('id') !== -1 || v.name.toLowerCase().indexOf('indonesia') !== -1);
+        var wantedPrefix = audioLanguage === 'en' ? 'en' : 'id';
+        availableLanguageVoices = allVoices.filter(function (v) {
+          return v.lang && v.lang.toLowerCase().indexOf(wantedPrefix) === 0;
         });
 
-        idVoices.sort(function (a, b) {
+        availableLanguageVoices.sort(function (a, b) {
           var score = function (voice) {
             var n = voice.name.toLowerCase();
-            if (n.indexOf('google') !== -1) return 10;
-            if (n.indexOf('gadis') !== -1 || n.indexOf('ardi') !== -1 || n.indexOf('neural') !== -1 || n.indexOf('natural') !== -1) return 9;
-            return 5;
+            var s = 0;
+            if (n.indexOf('natural') !== -1 || n.indexOf('neural') !== -1 || n.indexOf('premium') !== -1) s += 5;
+            if (n.indexOf('online') !== -1) s += 2;
+            if (n.indexOf('google') !== -1) s += 1;
+            return s;
           };
           return score(b) - score(a);
         });
 
-        availableIndonesianVoices = idVoices.length > 0 ? idVoices : allVoices.slice(0, 6);
-
         var selectEl = document.getElementById('voiceSelect');
         if (!selectEl) return;
 
-        if (availableIndonesianVoices.length === 0) {
-          selectEl.innerHTML = '<option value="">Suara Pemandu (Default)</option>';
+        if (availableLanguageVoices.length === 0) {
+          selectEl.innerHTML = '<option value="">Suara perangkat (default)</option>';
+          selectedVoiceURI = '';
           return;
         }
 
-        selectEl.innerHTML = availableIndonesianVoices.map(function (v, idx) {
-          var cleanName = v.name
-            .replace('Microsoft ', '')
-            .replace('Google ', '')
-            .replace('Online (Natural) - ', '')
-            .replace('(Indonesia)', '')
-            .trim();
-          var label = idx === 0 ? '★ ' + cleanName + ' (Natural)' : cleanName;
-          return '<option value="' + v.voiceURI + '">' + label + '</option>';
+        selectEl.innerHTML = availableLanguageVoices.map(function (v, idx) {
+          var cleanName = v.name.replace('Microsoft ', '').replace('Google ', '').replace('Online (Natural) - ', '').trim();
+          return '<option value="' + v.voiceURI + '">' + (idx === 0 ? '★ ' : '') + cleanName + '</option>';
         }).join('');
 
-        if (!selectedVoiceURI && availableIndonesianVoices[0]) {
-          selectedVoiceURI = availableIndonesianVoices[0].voiceURI;
+        if (!availableLanguageVoices.some(function (v) { return v.voiceURI === selectedVoiceURI; })) {
+          selectedVoiceURI = availableLanguageVoices[0].voiceURI;
         }
         selectEl.value = selectedVoiceURI;
       };
@@ -3006,7 +3050,7 @@
     function handleVoiceChange(voiceURI) {
       selectedVoiceURI = voiceURI;
       if (isPlaying) {
-        pauseAudioPlayback();
+        stopAudioPlayback();
         startAudioPlayback();
       }
     }
@@ -3025,15 +3069,19 @@
 
       var sentence = speechChunks[currentChunkIndex];
       var utterance = new SpeechSynthesisUtterance(sentence);
-      utterance.lang = 'id-ID';
+      utterance.lang = audioLanguage === 'en' ? 'en-US' : 'id-ID';
 
-      var chosenVoice = availableIndonesianVoices.find(function (v) { return v.voiceURI === selectedVoiceURI; }) || availableIndonesianVoices[0];
-      if (chosenVoice) utterance.voice = chosenVoice;
+      var chosenVoice = availableLanguageVoices.find(function (v) { return v.voiceURI === selectedVoiceURI; }) || availableLanguageVoices[0];
+      if (chosenVoice) {
+        utterance.voice = chosenVoice;
+        utterance.lang = chosenVoice.lang || utterance.lang;
+      }
 
       var isQuestion = sentence.slice(-1) === '?';
       var isExclamation = sentence.slice(-1) === '!';
-      utterance.rate = isExclamation ? 1.03 : isQuestion ? 0.99 : 0.98;
-      utterance.pitch = isQuestion ? 1.08 : isExclamation ? 1.05 : 1.01;
+      // Tempo lebih tenang dan jeda antarkalimat untuk gaya narator museum.
+      utterance.rate = isExclamation ? 0.91 : isQuestion ? 0.88 : 0.86;
+      utterance.pitch = isQuestion ? 1.02 : 0.96;
 
       utterance.onend = function () {
         if (!isPlaying) return;
@@ -3095,7 +3143,7 @@
       if ('speechSynthesis' in window) {
         window.speechSynthesis.cancel();
         clearTimeout(speechPauseTimer);
-        speechChunks = splitTextIntoNaturalChunks(currentAudioItem.transcript);
+        speechChunks = splitTextIntoNaturalChunks(getCurrentAudioTranscript());
         currentChunkIndex = 0;
         speakNextNaturalChunk();
       }
