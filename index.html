@@ -207,6 +207,73 @@
         transform: none !important;
       }
     }
+  
+    /* ==================== PRESENTATION MOTION LAYER ==================== */
+    #beranda { isolation: isolate; }
+    #heroVantaLayer {
+      position: absolute; inset: 0; z-index: -1; pointer-events: none;
+      opacity: .24; overflow: hidden;
+      background: radial-gradient(ellipse at 70% 30%, rgba(181,137,56,.16), transparent 58%);
+    }
+    #heroVantaLayer canvas { width: 100% !important; height: 100% !important; }
+    .word-reveal { display: inline-block; will-change: transform, opacity, filter; }
+    .motion-reveal { will-change: transform, opacity; }
+    .museum-action { transform: translateZ(0); transition: transform .42s cubic-bezier(.2,1.5,.45,1), box-shadow .25s ease, filter .25s ease; }
+    .museum-action:hover { transform: translateY(-3px) scale(1.025); filter: saturate(1.08); box-shadow: 0 14px 28px rgba(31,41,29,.16); }
+    .museum-action:active { transform: scale(.96); }
+    .floating-command-pill {
+      position: fixed; right: 22px; bottom: 24px; z-index: 55;
+      display: inline-flex; align-items: center; gap: 9px;
+      padding: 10px 15px; border-radius: 999px;
+      color: #F7F4EB; background: rgba(46,59,43,.94);
+      border: 1px solid rgba(181,137,56,.55);
+      box-shadow: 0 12px 34px rgba(31,36,29,.2);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      font: 700 11px/1 'Plus Jakarta Sans', sans-serif;
+      transition: transform .45s cubic-bezier(.2,1.5,.45,1), background .2s ease;
+    }
+    .floating-command-pill:hover { transform: translateY(-4px) scale(1.04); background: #A64B2A; }
+    .museum-bottom-tabs {
+      position: fixed; left: 12px; right: 12px; bottom: max(10px, env(safe-area-inset-bottom));
+      z-index: 60; display: none; align-items: center; justify-content: space-around;
+      padding: 8px 7px; border-radius: 22px;
+      background: rgba(247,244,235,.94); border: 1px solid rgba(46,59,43,.14);
+      box-shadow: 0 12px 35px rgba(31,36,29,.16);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    }
+    .museum-bottom-tabs a, .museum-bottom-tabs button {
+      display: flex; flex: 1; min-width: 0; flex-direction: column; align-items: center; gap: 4px;
+      padding: 5px 2px; border-radius: 14px; color: rgba(31,36,29,.62);
+      font: 700 9px/1.1 'Plus Jakarta Sans', sans-serif; transition: all .25s ease;
+    }
+    .museum-bottom-tabs a:active, .museum-bottom-tabs button:active { transform: scale(.9); }
+    .museum-bottom-tabs .tab-active { color: #2E3B2B; background: rgba(181,137,56,.17); }
+    .museum-bottom-tabs i { width: 18px; height: 18px; }
+    .command-overlay {
+      position: fixed; inset: 0; z-index: 100; display: none; align-items: flex-start; justify-content: center;
+      padding: min(16vh,120px) 16px 24px; background: rgba(20,25,19,.55);
+      backdrop-filter: blur(9px); -webkit-backdrop-filter: blur(9px);
+    }
+    .command-overlay.is-open { display: flex; }
+    .command-panel {
+      width: min(560px,100%); overflow: hidden; border-radius: 22px;
+      background: #F7F4EB; border: 1px solid rgba(181,137,56,.4);
+      box-shadow: 0 28px 90px rgba(0,0,0,.3); transform-origin: top center;
+      animation: commandSpring .42s cubic-bezier(.2,1.35,.35,1) both;
+    }
+    @keyframes commandSpring { from { opacity: 0; transform: translateY(-18px) scale(.94); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    .command-result { display:flex; align-items:center; gap:12px; width:100%; padding:12px 14px; border-radius:12px; text-align:left; color:#2E3B2B; transition:background .18s ease, transform .3s cubic-bezier(.2,1.5,.45,1); }
+    .command-result:hover, .command-result:focus-visible { background:#EDE6D6; transform:translateX(3px); outline:none; }
+    @media (max-width: 767px) {
+      .museum-bottom-tabs { display:flex; }
+      .floating-command-pill { right: 16px; bottom: 86px; padding: 9px 12px; }
+      #beranda { padding-top: 2rem; }
+    }
+    @media (min-width: 768px) { .museum-bottom-tabs { display:none !important; } }
+    @media (prefers-reduced-motion: reduce) {
+      .museum-action, .floating-command-pill, .museum-bottom-tabs *, .word-reveal { transition:none !important; animation:none !important; }
+    }
+
   </style>
 </head>
 <body class="font-sans antialiased selection:bg-olive selection:text-ivory overflow-x-hidden pb-24 sm:pb-0">
@@ -306,6 +373,7 @@
 
     <!-- ==================== 2. HERO SECTION ==================== -->
     <section id="beranda" class="relative pt-10 pb-16 lg:pt-14 lg:pb-24 overflow-hidden">
+      <div id="heroVantaLayer" aria-hidden="true"></div>
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           
@@ -3227,5 +3295,262 @@
       }, 3000);
     }
   </script>
+
+  <!-- Floating command shortcut -->
+  <button type="button" class="floating-command-pill" id="openCommandPalette" aria-label="Buka pencarian cepat">
+    <i data-lucide="command" class="w-4 h-4"></i><span>Jelajah cepat</span><kbd class="opacity-70">⌘ K</kbd>
+  </button>
+
+  <!-- Mobile bottom tab bar -->
+  <nav class="museum-bottom-tabs" aria-label="Navigasi cepat">
+    <a href="#beranda" data-bottom-target="beranda" class="tab-active"><i data-lucide="house"></i><span>Beranda</span></a>
+    <a href="#tentang" data-bottom-target="tentang"><i data-lucide="landmark"></i><span>Filosofi</span></a>
+    <a href="#katalog" data-bottom-target="katalog"><i data-lucide="panels-top-left"></i><span>Katalog</span></a>
+    <a href="#galeri" data-bottom-target="galeri"><i data-lucide="images"></i><span>Galeri</span></a>
+    <button type="button" id="bottomMoreButton"><i data-lucide="ellipsis"></i><span>Lainnya</span></button>
+  </nav>
+
+  <!-- Command palette -->
+  <div class="command-overlay" id="commandPalette" role="dialog" aria-modal="true" aria-label="Pencarian cepat">
+    <div class="command-panel">
+      <div class="flex items-center gap-3 px-5 py-4 border-b border-olive/10">
+        <i data-lucide="search" class="w-5 h-5 text-brass-dark"></i>
+        <input id="commandSearchInput" type="search" autocomplete="off" placeholder="Cari halaman atau fitur..." class="flex-1 min-w-0 bg-transparent outline-none text-sm text-olive placeholder:text-charcoal/40" />
+        <kbd class="text-[10px] font-bold text-charcoal/45 bg-sand px-2 py-1 rounded-md">ESC</kbd>
+      </div>
+      <div class="px-4 pt-3 pb-2 text-[10px] uppercase tracking-[.18em] font-bold text-charcoal/45">Navigasi & aksi</div>
+      <div id="commandResults" class="px-3 pb-4 space-y-1">
+        <button class="command-result" data-command="beranda"><i data-lucide="house"></i><span class="flex-1 text-sm font-semibold">Beranda</span><kbd class="text-[10px] opacity-50">Home</kbd></button>
+        <button class="command-result" data-command="tentang"><i data-lucide="landmark"></i><span class="flex-1 text-sm font-semibold">Filosofi Museum</span></button>
+        <button class="command-result" data-command="katalog"><i data-lucide="panels-top-left"></i><span class="flex-1 text-sm font-semibold">Katalog Koleksi</span></button>
+        <button class="command-result" data-command="tur-ruang"><i data-lucide="map"></i><span class="flex-1 text-sm font-semibold">Peta Zona</span></button>
+        <button class="command-result" data-command="galeri"><i data-lucide="images"></i><span class="flex-1 text-sm font-semibold">Galeri Foto</span></button>
+        <button class="command-result" data-command="info-kunjungan"><i data-lucide="ticket"></i><span class="flex-1 text-sm font-semibold">Info Kunjungan & Tiket</span></button>
+        <button class="command-result" data-command="audio"><i data-lucide="headphones"></i><span class="flex-1 text-sm font-semibold">Putar Audio Guide</span></button>
+        <button class="command-result" data-command="passport"><i data-lucide="stamp"></i><span class="flex-1 text-sm font-semibold">Jejak Kunjungan</span></button>
+      </div>
+      <div class="px-5 py-3 border-t border-olive/10 text-[10px] text-charcoal/45 flex justify-between"><span>Gunakan ↑ ↓ dan Enter</span><span>Museum Brawijaya</span></div>
+    </div>
+  </div>
+
+  <!-- Motion libraries + presentation interactions -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/vanta@0.5.24/dist/vanta.waves.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@motionone/dom@10.18.0/dist/motion-one.umd.js"></script>
+  <script id="museum-motion-enhancements">
+    (function () {
+      'use strict';
+      var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var lenisInstance = null;
+      var vantaEffect = null;
+      var commandItems = [
+        { id: 'beranda', label: 'Beranda', keywords: 'home utama' },
+        { id: 'tentang', label: 'Filosofi Museum', keywords: 'tentang sejarah filosofi' },
+        { id: 'katalog', label: 'Katalog Koleksi', keywords: 'koleksi artefak benda' },
+        { id: 'tur-ruang', label: 'Peta Zona', keywords: 'peta ruang lokasi' },
+        { id: 'galeri', label: 'Galeri Foto', keywords: 'foto dokumentasi' },
+        { id: 'info-kunjungan', label: 'Info Kunjungan & Tiket', keywords: 'jam buka tiket alamat' },
+        { id: 'audio', label: 'Audio Guide', keywords: 'suara narator audio' },
+        { id: 'passport', label: 'Jejak Kunjungan', keywords: 'paspor stempel progress' }
+      ];
+      var palette = document.getElementById('commandPalette');
+      var searchInput = document.getElementById('commandSearchInput');
+      var resultsBox = document.getElementById('commandResults');
+      var resultButtons = [];
+
+      function motionIn(element, delay) {
+        if (!element || reduceMotion) return;
+        var delayMs = delay || 0;
+        if (window.Motion && typeof window.Motion.animate === 'function') {
+          try {
+            window.Motion.animate(element, { opacity: [0, 1], y: [22, 0], scale: [.985, 1] }, {
+              duration: .72, delay: delayMs, easing: [.2, 1.2, .35, 1]
+            });
+            return;
+          } catch (e) {}
+        }
+        element.animate([{ opacity: 0, transform: 'translateY(22px) scale(.985)' }, { opacity: 1, transform: 'translateY(0) scale(1)' }],
+          { duration: 720, delay: delayMs * 1000, easing: 'cubic-bezier(.2,1.2,.35,1)', fill: 'both' });
+      }
+
+      function splitHeroWords() {
+        var heading = document.querySelector('#beranda h1');
+        if (!heading || heading.dataset.wordsSplit) return;
+        var walker = document.createTreeWalker(heading, NodeFilter.SHOW_TEXT);
+        var nodes = [], node;
+        while ((node = walker.nextNode())) nodes.push(node);
+        nodes.forEach(function (textNode) {
+          var parts = textNode.nodeValue.split(/(\s+)/);
+          var fragment = document.createDocumentFragment();
+          parts.forEach(function (part) {
+            if (!part) return;
+            if (/^\s+$/.test(part)) fragment.appendChild(document.createTextNode(part));
+            else {
+              var span = document.createElement('span');
+              span.className = 'word-reveal';
+              span.textContent = part;
+              fragment.appendChild(span);
+            }
+          });
+          textNode.parentNode.replaceChild(fragment, textNode);
+        });
+        heading.dataset.wordsSplit = 'true';
+      }
+
+      function initGsap() {
+        if (!window.gsap || !window.ScrollTrigger || reduceMotion) return;
+        gsap.registerPlugin(ScrollTrigger);
+        splitHeroWords();
+        gsap.fromTo('#beranda h1 .word-reveal',
+          { yPercent: 115, opacity: 0, rotateX: -35, filter: 'blur(7px)' },
+          { yPercent: 0, opacity: 1, rotateX: 0, filter: 'blur(0px)', duration: .82, stagger: .075, ease: 'power3.out',
+            scrollTrigger: { trigger: '#beranda h1', start: 'top 88%', once: true } });
+        gsap.utils.toArray('#tentang h2, #katalog h2, #tur-ruang h2, #galeri h2, #info-kunjungan h2').forEach(function (el) {
+          gsap.fromTo(el, { y: 28, opacity: 0, filter: 'blur(5px)' }, {
+            y: 0, opacity: 1, filter: 'blur(0px)', duration: .8, ease: 'power3.out',
+            scrollTrigger: { trigger: el, start: 'top 88%', once: true }
+          });
+        });
+        gsap.utils.toArray('#katalog .group, #galeri img, #tur-ruang .group').forEach(function (el, index) {
+          gsap.fromTo(el, { y: 26, opacity: 0 }, {
+            y: 0, opacity: 1, duration: .65, delay: (index % 4) * .07, ease: 'power2.out',
+            scrollTrigger: { trigger: el, start: 'top 94%', once: true }
+          });
+        });
+        document.querySelectorAll('button, a[href]').forEach(function (el) {
+          if (!el.closest('.museum-bottom-tabs') && !el.closest('.command-overlay')) el.classList.add('museum-action');
+        });
+      }
+
+      function initLenis() {
+        if (!window.Lenis || reduceMotion) return;
+        try {
+          lenisInstance = new Lenis({ duration: 1.05, smoothWheel: true, wheelMultiplier: .9, touchMultiplier: 1.15 });
+          if (window.gsap) {
+            lenisInstance.on('scroll', ScrollTrigger.update);
+            gsap.ticker.add(function (time) { lenisInstance.raf(time * 1000); });
+            gsap.ticker.lagSmoothing(0);
+          } else {
+            function raf(time) { lenisInstance.raf(time); requestAnimationFrame(raf); }
+            requestAnimationFrame(raf);
+          }
+          document.querySelectorAll('a[href^="#"]').forEach(function (link) {
+            link.addEventListener('click', function (event) {
+              var target = document.querySelector(link.getAttribute('href'));
+              if (target && lenisInstance) { event.preventDefault(); lenisInstance.scrollTo(target, { offset: -78 }); }
+            });
+          });
+        } catch (e) { console.warn('Lenis init skipped:', e); }
+      }
+
+      function initVanta() {
+        var target = document.getElementById('heroVantaLayer');
+        if (!target || !window.VANTA || !window.VANTA.WAVES || !window.THREE || reduceMotion) return;
+        try {
+          vantaEffect = window.VANTA.WAVES({
+            el: target, THREE: window.THREE, mouseControls: true, touchControls: true, gyroControls: false,
+            minHeight: 220, minWidth: 220, scale: 1, scaleMobile: .72,
+            color: 0x344b38, shininess: 24, waveHeight: 10, waveSpeed: .55,
+            zoom: .88, backgroundColor: 0xf7f4eb
+          });
+        } catch (e) { console.warn('Vanta waves unavailable; using static hero background.', e); }
+      }
+
+      function openPalette() {
+        if (!palette) return;
+        palette.classList.add('is-open');
+        document.body.style.overflow = 'hidden';
+        if (searchInput) { searchInput.value = ''; renderCommands(''); searchInput.focus(); }
+        if (window.Motion && window.Motion.animate) {
+          try { window.Motion.animate(palette.querySelector('.command-panel'), { opacity: [0,1], y: [-16,0], scale: [.96,1] }, { type: 'spring', stiffness: 260, damping: 22 }); } catch (e) {}
+        }
+      }
+      function closePalette() {
+        if (!palette) return;
+        palette.classList.remove('is-open');
+        document.body.style.overflow = '';
+      }
+      function runCommand(id) {
+        closePalette();
+        if (id === 'audio') { if (typeof openFeaturedAudio === 'function') openFeaturedAudio(); return; }
+        if (id === 'passport') { if (typeof openPassportModal === 'function') openPassportModal('paspor'); return; }
+        var target = document.getElementById(id);
+        if (target) {
+          if (lenisInstance) lenisInstance.scrollTo(target, { offset: -78 });
+          else target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+        }
+      }
+      function renderCommands(query) {
+        if (!resultsBox) return;
+        var q = (query || '').trim().toLowerCase();
+        var filtered = commandItems.filter(function (item) {
+          return (item.label + ' ' + item.keywords).toLowerCase().indexOf(q) !== -1;
+        });
+        resultsBox.innerHTML = filtered.map(function (item) {
+          return '<button type="button" class="command-result" data-command="' + item.id + '"><i data-lucide="' +
+            (item.id === 'audio' ? 'headphones' : item.id === 'passport' ? 'stamp' : 'arrow-up-right') +
+            '" class="w-4 h-4"></i><span class="flex-1 text-sm font-semibold">' + item.label +
+            '</span><kbd class="text-[10px] opacity-40">Enter</kbd></button>';
+        }).join('') || '<p class="px-4 py-5 text-sm text-charcoal/55">Tidak ada hasil. Coba kata kunci lain.</p>';
+        if (typeof refreshIcons === 'function') refreshIcons();
+        resultButtons = Array.prototype.slice.call(resultsBox.querySelectorAll('[data-command]'));
+      }
+
+      document.addEventListener('click', function (event) {
+        var commandButton = event.target.closest('[data-command]');
+        if (commandButton) { runCommand(commandButton.getAttribute('data-command')); return; }
+        if (event.target === palette) closePalette();
+      });
+      document.getElementById('openCommandPalette').addEventListener('click', openPalette);
+      document.getElementById('bottomMoreButton').addEventListener('click', openPalette);
+      if (searchInput) searchInput.addEventListener('input', function () { renderCommands(this.value); });
+      document.addEventListener('keydown', function (event) {
+        if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); openPalette(); }
+        if (event.key === 'Escape') closePalette();
+        if (palette && palette.classList.contains('is-open') && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
+          event.preventDefault();
+          if (!resultButtons.length) return;
+          var current = resultButtons.indexOf(document.activeElement);
+          var next = event.key === 'ArrowDown' ? (current + 1) % resultButtons.length : (current - 1 + resultButtons.length) % resultButtons.length;
+          resultButtons[next].focus();
+        }
+        if (palette && palette.classList.contains('is-open') && event.key === 'Enter' && document.activeElement === searchInput && resultButtons[0]) resultButtons[0].click();
+      });
+
+      var bottomLinks = document.querySelectorAll('[data-bottom-target]');
+      if ('IntersectionObserver' in window) {
+        var sectionObserver = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (!entry.isIntersecting) return;
+            bottomLinks.forEach(function (link) {
+              var active = link.getAttribute('data-bottom-target') === entry.target.id;
+              link.classList.toggle('tab-active', active);
+            });
+          });
+        }, { rootMargin: '-35% 0px -55% 0px', threshold: 0 });
+        ['beranda','tentang','katalog','galeri'].forEach(function (id) {
+          var section = document.getElementById(id); if (section) sectionObserver.observe(section);
+        });
+      }
+
+      document.addEventListener('DOMContentLoaded', function () {
+        initLenis();
+        initGsap();
+        initVanta();
+        document.querySelectorAll('#beranda .inline-flex, #beranda p, #beranda .grid > div, #beranda .shadow-editorial').forEach(function (el, index) {
+          if (!el.closest('#heroVantaLayer')) motionIn(el, index * .055);
+        });
+        if (typeof refreshIcons === 'function') refreshIcons();
+      });
+      window.addEventListener('beforeunload', function () {
+        if (vantaEffect && vantaEffect.destroy) vantaEffect.destroy();
+        if (lenisInstance && lenisInstance.destroy) lenisInstance.destroy();
+      });
+    })();
+  </script>
+
 </body>
 </html>
