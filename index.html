@@ -264,6 +264,28 @@
     @keyframes commandSpring { from { opacity: 0; transform: translateY(-18px) scale(.94); } to { opacity: 1; transform: translateY(0) scale(1); } }
     .command-result { display:flex; align-items:center; gap:12px; width:100%; padding:12px 14px; border-radius:12px; text-align:left; color:#2E3B2B; transition:background .18s ease, transform .3s cubic-bezier(.2,1.5,.45,1); }
     .command-result:hover, .command-result:focus-visible { background:#EDE6D6; transform:translateX(3px); outline:none; }
+
+    /* GLASSMORPHISM: blur hanya pada lapisan di belakang panel, bukan pada teks/isi panel. */
+    .floating-command-pill,
+    .museum-bottom-tabs,
+    .command-panel,
+    header.sticky {
+      background-color: rgba(247,244,235,.78);
+      border: 1px solid rgba(255,255,255,.58);
+      box-shadow: 0 14px 38px rgba(31,36,29,.12), inset 0 1px 0 rgba(255,255,255,.62);
+      -webkit-backdrop-filter: saturate(155%) blur(16px);
+      backdrop-filter: saturate(155%) blur(16px);
+    }
+    .floating-command-pill { background-color: rgba(46,59,43,.82); color:#F7F4EB; }
+    .museum-bottom-tabs { background-color: rgba(247,244,235,.78); }
+    .command-panel { background-color: rgba(247,244,235,.88); }
+    header.sticky { background-color: rgba(247,244,235,.82); }
+    /* Pastikan teks selalu tajam: tidak ada filter blur pada elemen tipografi. */
+    #beranda h1, #beranda h1 *, #tentang h2, #katalog h2, #tur-ruang h2, #galeri h2, #info-kunjungan h2 {
+      filter: none !important;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
     @media (max-width: 767px) {
       .museum-bottom-tabs { display:flex; }
       .floating-command-pill { right: 16px; bottom: 86px; padding: 9px 12px; }
@@ -3405,12 +3427,12 @@
         gsap.registerPlugin(ScrollTrigger);
         splitHeroWords();
         gsap.fromTo('#beranda h1 .word-reveal',
-          { yPercent: 115, opacity: 0, rotateX: -35, filter: 'blur(7px)' },
-          { yPercent: 0, opacity: 1, rotateX: 0, filter: 'blur(0px)', duration: .82, stagger: .075, ease: 'power3.out',
+          { yPercent: 115, opacity: 0, rotateX: -20 },
+          { yPercent: 0, opacity: 1, rotateX: 0, duration: .82, stagger: .075, ease: 'power3.out',
             scrollTrigger: { trigger: '#beranda h1', start: 'top 88%', once: true } });
         gsap.utils.toArray('#tentang h2, #katalog h2, #tur-ruang h2, #galeri h2, #info-kunjungan h2').forEach(function (el) {
-          gsap.fromTo(el, { y: 28, opacity: 0, filter: 'blur(5px)' }, {
-            y: 0, opacity: 1, filter: 'blur(0px)', duration: .8, ease: 'power3.out',
+          gsap.fromTo(el, { y: 28, opacity: 0 }, {
+            y: 0, opacity: 1, duration: .8, ease: 'power3.out',
             scrollTrigger: { trigger: el, start: 'top 88%', once: true }
           });
         });
@@ -3549,6 +3571,28 @@
         if (vantaEffect && vantaEffect.destroy) vantaEffect.destroy();
         if (lenisInstance && lenisInstance.destroy) lenisInstance.destroy();
       });
+    })();
+  </script>
+
+  <!-- ScrollCraft: reveal scroll ringan (tanpa blur pada teks) -->
+  <script type="module">
+    import { ScrollCraft } from 'https://esm.sh/scroll-craft@0.1.0';
+    (function () {
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      try {
+        var scrollCraft = new ScrollCraft();
+        scrollCraft
+          .reveal('#katalog .group, #galeri img, #tur-ruang .group', {
+            direction: 'up', distance: '22px', duration: 680,
+            ease: 'cubicOut', threshold: 0.12, once: true
+          })
+          .stagger('#katalog .grid, #galeri .grid', {
+            children: '.group, img', distance: '18px', duration: 620, threshold: 0.12, once: true
+          });
+        window.museumScrollCraft = scrollCraft;
+      } catch (error) {
+        console.warn('ScrollCraft enhancement skipped:', error);
+      }
     })();
   </script>
 
