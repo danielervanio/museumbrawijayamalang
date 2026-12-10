@@ -3360,7 +3360,7 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/vanta@0.5.24/dist/vanta.waves.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/vanta@0.5.24/dist/vanta.net.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@motionone/dom@10.18.0/dist/motion-one.umd.js"></script>
   <script id="museum-motion-enhancements">
     (function () {
@@ -3470,15 +3470,15 @@
 
       function initVanta() {
         var target = document.getElementById('heroVantaLayer');
-        if (!target || !window.VANTA || !window.VANTA.WAVES || !window.THREE || reduceMotion) return;
+        if (!target || !window.VANTA || !window.VANTA.NET || !window.THREE || reduceMotion) return;
         try {
-          vantaEffect = window.VANTA.WAVES({
+          vantaEffect = window.VANTA.NET({
             el: target, THREE: window.THREE, mouseControls: true, touchControls: true, gyroControls: false,
-            minHeight: 220, minWidth: 220, scale: 1, scaleMobile: .72,
-            color: 0x344b38, shininess: 24, waveHeight: 10, waveSpeed: .55,
-            zoom: .88, backgroundColor: 0xf7f4eb
+            minHeight: 220, minWidth: 220, scale: 1, scaleMobile: .8,
+            color: 0x8f6a26, backgroundColor: 0xf7f4eb,
+            points: 11, maxDistance: 22, spacing: 18, showDots: true
           });
-        } catch (e) { console.warn('Vanta waves unavailable; using static hero background.', e); }
+        } catch (e) { console.warn('Vanta NET unavailable; using static hero background.', e); }
       }
 
       function openPalette() {
@@ -3576,22 +3576,37 @@
 
   <!-- ScrollCraft: reveal scroll ringan (tanpa blur pada teks) -->
   <script type="module">
-    import { ScrollCraft } from 'https://esm.sh/scroll-craft@0.1.0';
+    import { ScrollCraft } from 'https://esm.sh/scroll-craft';
+
     (function () {
-      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduced) return;
       try {
-        var scrollCraft = new ScrollCraft();
-        scrollCraft
-          .reveal('#katalog .group, #galeri img, #tur-ruang .group', {
-            direction: 'up', distance: '22px', duration: 680,
-            ease: 'cubicOut', threshold: 0.12, once: true
-          })
-          .stagger('#katalog .grid, #galeri .grid', {
-            children: '.group, img', distance: '18px', duration: 620, threshold: 0.12, once: true
-          });
-        window.museumScrollCraft = scrollCraft;
+        const sc = new ScrollCraft();
+
+        // Reveal konten saat masuk viewport; tidak memakai blur agar tulisan tetap tajam.
+        sc.reveal('#tentang .max-w-7xl > *, #info-kunjungan .max-w-7xl > *', {
+          direction: 'up', distance: '24px', duration: 650,
+          ease: 'cubicOut', threshold: 0.12, once: true
+        });
+
+        // Stagger kartu koleksi dan galeri satu per satu.
+        sc.stagger('#katalog .grid, #galeri .grid', {
+          children: ':scope > *', direction: 'up', distance: '20px',
+          stagger: 85, duration: 620, ease: 'cubicOut',
+          threshold: 0.12, once: true
+        });
+
+        // Reveal heading per kata saat discroll.
+        sc.textReveal('#tentang h2, #katalog h2, #tur-ruang h2, #galeri h2, #info-kunjungan h2', {
+          type: 'words', stagger: 35, duration: 560,
+          ease: 'cubicOut', threshold: 0.18, once: true
+        });
+
+        sc.parallax('#heroVantaLayer', { speed: 0.12, axis: 'y', clamp: 36 });
+        window.museumScrollCraft = sc;
       } catch (error) {
-        console.warn('ScrollCraft enhancement skipped:', error);
+        console.warn('ScrollCraft could not initialize:', error);
       }
     })();
   </script>
